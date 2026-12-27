@@ -1,0 +1,10 @@
+{
+ "name":"timasla-studio",
+ "main":"worker.js",
+ "compatibility_date":"2026-06-01",
+ "workers_dev":false,
+ "preview_urls":false,
+ "routes":[{"pattern":"timasla.com/studio","zone_name":"timasla.com"},{"pattern":"timasla.com/studio/*","zone_name":"timasla.com"}],
+ "assets":{"directory":"./build","binding":"ASSETS","run_worker_first":true},
+ "r2_buckets":[{"binding":"BUCKET","bucket_name":"timasla-studio-private"}]
+}

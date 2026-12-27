@@ -1,0 +1,20 @@
+Timasla Studio | MVP contracts v1
+The Studio Worker authenticates members. Requests use same-origin browser credentials. The server maps the verified account email to its assigned role. All POSTs require X-Studio: 1. An optional X-Studio-Key restricts the request to approved reads. It does not replace Studio authentication.
+
+GET /studio/api/state returns {revision, email, role, members, limit, blanks, credits, spent, batches, log, keys}. Viewers get approved variants only, no audit history and no source access. Reviewer, designer and admin accounts are explicitly assigned. Owner can add or remove roles. Admin may add new non-admin accounts. Site access must also be granted separately.
+
+POST /studio/api/batch JSON {items: Draft[]} -> state, newest batch first.
+Batch {id,created,creator,items: Variant[]}
+Draft {sku,blank:tee|hoodie,color:ivory|sage|pepper|rose|navy,hex,angle:front|tight|clean,ink:original|white|black,dpi,flags:string[],placement:{x,y,size,rot,aspect}}
+Coordinates and size are percentages. Rotation is in degrees. DPI uses the image width at an estimated 24-inch scene width. Heuristic flags are browser-computed. Front, tight and clean are crops of the same front viewpoint.
+Variant extends Draft with {id,status,width,height,ratio,notes,reviewer?,reviewed?}
+State transitions draft -> qa_pending -> approved or rejected. Final decisions are terminal. Notes on pending do not close the review.
+
+Browser worker engine.js takes {job:"render",v:Draft,bg:Blob,src:Blob} -> {blob:WebP}, 2048 square. Each final render is processed in a dedicated Web Worker. Keep the tab open. A failed batch may leave unfinished drafts. Resubmit remaining variants as a new batch.
+POST /studio/api/render multipart {id,source:PNG proof,result:WebP} -> state. One simulated credit per accepted pair. Source is a raster preview up to 2048 px, not a print master.
+POST /studio/api/decision JSON {id,status,notes} -> state. Rejection requires a reason. Reviewer and UTC timestamp are assigned by server.
+GET /studio/api/source/{id} returns PNG; GET /studio/api/result/{id} returns WebP. Direct reads enforce role and approval.
+Browser worker {job:"zip",items:approved Variant[]} -> {zip:Uint8Array}. Includes manifest.csv and {sku}_{blank}_{color}_{angle}_{qa_status}.webp. Worker failures return {error:string}.
+Audit entry {actor,role,action,detail,at} uses UTC ISO timestamps. Conditional writes reject stale updates with 409. Errors return {error:string}.
+POST /studio/api/member {email,role}, /studio/api/rules {blanks,limit}, /studio/api/key {} to issue or {id} to revoke, /studio/api/credits {} to add 100 test credits, /studio/api/delete {confirm:"DELETE"} clears batch data and project log.
+MVP scope: private single project, R2 object storage, one metadata document with optimistic concurrency. No real billing. Render files and preflight results come from the designer client and need human review. No supplier certification.

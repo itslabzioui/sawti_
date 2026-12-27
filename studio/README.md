@@ -1,0 +1,4 @@
+# Timasla Studio
+The production Worker serves static files from public under /studio/. Existing storefront routes continue to use the original Worker. No credentials, server permissions, or new database bindings are required by the personal edition. Artwork and review history stay in IndexedDB on this origin. Use Workflow guide to reset the workspace or replenish simulated credits.
+
+The private team edition runs separately. Its reference server adapter and contracts are in team/ outside the public asset directory. Do not deploy a second Worker on the same routes. The adapter requires the authenticated team frontend to be substituted for the personal frontend, and separate server configuration. Run sh prepare.sh inside team to stage the shared frontend separately. It is not activated by this release.
