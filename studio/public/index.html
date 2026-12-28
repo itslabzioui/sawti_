@@ -5,7 +5,16 @@
 <meta name="description" content="Create product mockups, resize images in bulk and review every colorway before exporting your Etsy listing photos. Start free in your browser.">
 <link rel="icon" href="/studio/assets/mark.png"><link rel="stylesheet" href="/landing.css">
 <script>if(['#png-designs','#workspace-designs','#blog','#qa','#how-it-works'].includes(location.hash))location.replace('/library.html'+location.hash)</script>
-</head><body id="top">
+<style>
+#launch-play{width:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;vertical-align:middle;cursor:pointer;color:#14151a;font-family:inherit;line-height:1.5}
+#launch-play:hover{background:#fff}
+#launch-film{width:min(94vw,1120px,148dvh);max-width:96vw;max-height:96dvh;background:#101322;color:white;padding:0;border-radius:16px;overflow:hidden}
+#launch-film .film-bar{display:flex;align-items:center;justify-content:space-between;padding:7px 12px 7px 18px;font-size:15px}
+#launch-film button{position:static;width:36px;height:36px;background:#30344a;color:white;font-size:25px}
+#launch-film video{width:100%;aspect-ratio:16/9;display:block;background:black;max-height:calc(96dvh - 50px)}
+html:has(#launch-film[open]){overflow:hidden}
+@media(max-width:380px){#launch-play,.copy .btn{padding:11px 9px;font-size:12px}#launch-play{margin-left:1px}}
+</style></head><body id="top">
 <header><div class="wrap row"><a href="/"><img class="logo" src="/studio/assets/logo.png" alt="Timasla"></a>
 <nav id="links"><a href="#tools">Tools</a><a href="#gallery">Explore</a><a href="#workflow">How it works</a><a href="#plans">Plans</a><a href="#faq">FAQ</a></nav>
 <a class="btn" href="/studio/">Open Studio ↗</a><button aria-label="Menu" aria-controls="links" aria-expanded="false">☰</button></div></header>
@@ -19,7 +28,7 @@
 <h1>One design.<br>Every product.</h1>
 <p>Create product mockups, edit images in bulk and get your Etsy listings ready to publish.</p>
 <a class="btn" href="/studio/#mock">Create a mockup <i data-lucide="arrow-up-right"></i></a>
-<a class="ghost" href="#workflow">How it works</a>
+<button type="button" id="launch-play" class="ghost" aria-haspopup="dialog" aria-controls="launch-film"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M2 0L12 6 2 12Z"/></svg> Watch demo</button>
 </div>
 <div class="switch"><button aria-label="Previous feature" data-move="-1"><i data-lucide="arrow-left"></i></button><span>01 / 03</span><button aria-label="Next feature" data-move="1"><i data-lucide="arrow-right"></i></button></div>
 </section>
@@ -92,4 +101,20 @@ const menu=document.querySelector('header button'),bar=document.querySelector('n
 function toggle(open){bar.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.textContent=open?'×':'☰'}
 menu.onclick=()=>toggle(!bar.classList.contains('open'));bar.onclick=()=>toggle(false);document.onkeydown=e=>{if(e.key==='Escape')toggle(false)}
 window.lucide?.createIcons()
+</script><dialog id="launch-film" aria-labelledby="film-label">
+<div class="film-bar"><strong id="film-label">Timasla Studio · 20s</strong><button type="button" aria-label="Close video">×</button></div>
+<video controls playsinline preload="none" aria-label="Create and export mockups in multiple colors with Timasla Studio"></video>
+</dialog>
+<script>
+(()=>{
+ const modal=document.getElementById('launch-film'), player=modal.querySelector('video')
+ document.getElementById('launch-play').onclick=()=>{
+  if(!player.hasAttribute('src')) player.src='/timasla-launch.mp4'
+  modal.showModal()
+  player.play().catch(()=>{ /* Native controls remain available. */ })
+ }
+ modal.querySelector('button').onclick=()=>modal.close()
+ modal.onclick=e=>{if(e.target===modal) modal.close()}
+ modal.onclose=()=>{player.pause();player.currentTime=0}
+})()
 </script></body></html>
