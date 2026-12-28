@@ -7,29 +7,61 @@
 <script>if(['#png-designs','#workspace-designs','#blog','#qa','#how-it-works'].includes(location.hash))location.replace('/library.html'+location.hash)</script>
 </head><body>
 <header><div class="wrap row"><a href="/"><img class="logo" src="/studio/assets/logo.png" alt="Timasla"></a>
-<nav id="links"><a href="#tools">Studio</a><a href="#gallery">Gallery</a><a href="#workflow">How it works</a><a href="#plans">Plans</a><a href="#faq">FAQ</a></nav>
-<a class="btn" href="/studio/">Start free ↗</a><button aria-label="Menu" aria-controls="links" aria-expanded="false">☰</button></div></header>
+<nav id="links"><a href="#tools">Tools</a><a href="#gallery">Explore</a><a href="#workflow">How it works</a><a href="#plans">Plans</a><a href="#faq">FAQ</a></nav>
+<a class="btn" href="/studio/">Open Studio ↗</a><button aria-label="Menu" aria-controls="links" aria-expanded="false">☰</button></div></header>
 <main>
-<div class="stage">
-<div class="headline"><h1>Make mockups<br>for your shop.</h1>
-<p>Turn artwork into Etsy listing photos. Preview products, edit in bulk and review every detail.</p>
-<a class="btn" href="/studio/#mock">Create a mockup &nbsp; ↗</a></div>
-<div class="steps"><div><div class="photo " style="--x:0%;--y:100%" role="img" aria-label="Poppies"></div></div><div><div class="photo original" style="--x:0%;--y:100%" role="img" aria-label="Trails sweatshirt"></div><div class="photo " style="--x:50%;--y:50%" role="img" aria-label="Cloud mug"></div></div><div><div class="photo original" style="--x:100%;--y:0%" role="img" aria-label="Amalfi tote"></div><div class="photo " style="--x:0%;--y:50%" role="img" aria-label="Desert drive"></div></div><div><div class="photo original" style="--x:50%;--y:0%" role="img" aria-label="Flower mug"></div><div class="photo " style="--x:50%;--y:0%" role="img" aria-label="Surfing cat print"></div><div class="photo original" style="--x:100%;--y:100%" role="img" aria-label="Embroidered cap"></div></div><div><div class="photo " style="--x:0%;--y:0%" role="img" aria-label="Strawberry tee"></div><div class="photo " style="--x:100%;--y:100%" role="img" aria-label="Mountain print"></div><div class="photo " style="--x:100%;--y:0%" role="img" aria-label="Daisy hoodie"></div></div><div><div class="photo " style="--x:50%;--y:100%" role="img" aria-label="Lobster tote"></div><div class="photo original" style="--x:50%;--y:100%" role="img" aria-label="Lemon print"></div><div class="photo " style="--x:100%;--y:50%" role="img" aria-label="Panther tee"></div><div class="photo original" style="--x:0%;--y:0%" role="img" aria-label="Cherry Club tee"></div></div></div></div>
-<div class="strip wrap"><b>Made for Etsy sellers & print shops</b><div>Free to start <em>✳</em> No sign-up <em>✳</em> In-browser editing</div></div>
+<section class="feature" aria-label="Featured tools">
+<div class="scene active"><img src="/pacific.webp" alt="Pacific wave print on a cream T-shirt by the sea" fetchpriority="high"></div>
+<div class="scene" aria-hidden="true"><img src="/studio/assets/hero.webp" alt="A summer print on three products"></div>
+<div class="scene" aria-hidden="true"><img src="/studio/assets/hoodie.webp" alt="Hoodie blank for product previews"></div>
+<div class="copy" aria-live="polite">
+<div class="eyebrow"><i data-lucide="aperture"></i> Timasla Studio</div>
+<h1>One design.<br>Every product.</h1>
+<p>Create product mockups, edit images in bulk and get your Etsy listings ready to publish.</p>
+<a class="btn" href="/studio/#mock">Create a mockup <i data-lucide="arrow-up-right"></i></a>
+<a class="ghost" href="#workflow">How it works</a>
+</div>
+<div class="switch"><button aria-label="Previous feature" data-move="-1"><i data-lucide="arrow-left"></i></button><span>01 / 03</span><button aria-label="Next feature" data-move="1"><i data-lucide="arrow-right"></i></button></div>
+</section>
+<div class="quick"><a href="/studio/#mock"><i data-lucide="shirt"></i>Mockups</a><a href="/studio/#build"><i data-lucide="layers"></i>Batch builder</a><a href="/studio/#resize"><i data-lucide="scaling"></i>Resize</a><a href="/studio/#convert"><i data-lucide="repeat"></i>Convert</a><a href="/studio/#bulk"><i data-lucide="images"></i>Bulk editor</a><a href="/studio/#qa"><i data-lucide="clipboard-check"></i>Review</a></div>
+<script>
+const scenes=[...document.querySelectorAll('.scene')],copy=document.querySelector('.copy'),cta=copy.querySelector('a')
+const slides=[[copy.querySelector('h1').innerHTML,copy.querySelector('p').textContent,'Create a mockup','mock'],['One collection.<br>One export.','Resize and convert a whole set of listing images together, then download them in one ZIP.','Open bulk editor','bulk'],['More colors.<br>Less repetition.','Combine tees and hoodies with different colors and angles. Check the fit before rendering.','Build a batch','build']]
+let current=0
+document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{
+current=(current+Number(b.dataset.move)+3)%3
+scenes.forEach((s,i)=>{s.classList.toggle('active',i===current);s.setAttribute('aria-hidden',i!==current)})
+const [title,desc,label,slug]=slides[current]
+copy.querySelector('h1').innerHTML=title
+copy.querySelector('p').textContent=desc
+cta.firstChild.nodeValue=label+' '
+cta.href='/studio/#'+slug
+document.querySelector('.switch span').textContent='0'+(current+1)+' / 03'
+})
+</script><section id="gallery" class="wrap"><small>Explore</small><h2>Print inspiration</h2>
+<p>Select a design to see it up close.</p>
+<div class="wall"><div><div class="photo original" style="--x:0%;--y:0%" role="img" aria-label="Cherry Club tee"></div><div class="photo " style="--x:0%;--y:100%" role="img" aria-label="Poppies"></div><div class="photo " style="--x:100%;--y:100%" role="img" aria-label="Mountain print"></div></div><div><div class="photo " style="--x:50%;--y:0%" role="img" aria-label="Surfing cat print"></div><div class="photo original" style="--x:100%;--y:0%" role="img" aria-label="Amalfi tote"></div><div class="photo original" style="--x:100%;--y:100%" role="img" aria-label="Embroidered cap"></div></div><div><div class="photo " style="--x:100%;--y:0%" role="img" aria-label="Daisy hoodie"></div><div class="photo " style="--x:50%;--y:50%" role="img" aria-label="Cloud mug"></div><div class="photo " style="--x:0%;--y:50%" role="img" aria-label="Desert drive"></div></div><div><div class="photo original" style="--x:50%;--y:100%" role="img" aria-label="Lemon print"></div><div class="photo " style="--x:100%;--y:50%" role="img" aria-label="Panther tee"></div><div class="photo original" style="--x:50%;--y:0%" role="img" aria-label="Flower mug"></div></div><div><div class="photo original" style="--x:0%;--y:100%" role="img" aria-label="Trails sweatshirt"></div><div class="photo " style="--x:50%;--y:100%" role="img" aria-label="Lobster tote"></div><div class="photo " style="--x:0%;--y:0%" role="img" aria-label="Strawberry tee"></div></div></div><a class="btn" href="/studio/#mock">Try your own design ↗</a></section>
+
+<dialog><form method="dialog"><button aria-label="Close preview">×</button></form><div id="large"></div><div class="caption"><strong></strong><a class="btn" href="/studio/#mock">Open mockups ↗</a></div></dialog>
+<script>
+const box=document.querySelector('dialog')
+document.querySelectorAll('.photo').forEach(pic=>{
+ pic.tabIndex=0;pic.setAttribute('role','button')
+ pic.onclick=()=>{const v=pic.cloneNode();v.removeAttribute('role');v.removeAttribute('tabindex');document.querySelector('#large').replaceChildren(v);box.querySelector('strong').textContent=pic.getAttribute('aria-label');box.showModal()}
+ pic.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pic.click()}}
+})
+box.onclick=e=>{if(e.target===box)box.close()}
+</script><section id="tools" class="wrap"><small>Inside Timasla</small><h2>One studio for every edit.</h2>
+<div class="tabs"><button data-tool="build" aria-pressed="true" data-copy="See your design on several garments. Choose colors and camera angles, then check the print area before you render.">Batch builder</button><button data-tool="mock" aria-pressed="false" data-copy="Choose a product, drag your artwork into position and adjust the scale. Download the finished preview.">Quick mockup</button><button data-tool="resize" aria-pressed="false" data-copy="Set a target size for your listing photos. Choose how to fit the artwork into the new dimensions.">Resize</button><button data-tool="convert" aria-pressed="false" data-copy="Keep transparency with PNG or make a smaller WebP copy for your shop.">Convert</button><button data-tool="bulk" aria-pressed="false" data-copy="Apply one size and format to a group of images and download the set in a ZIP.">Bulk editor</button></div>
+<div class="demo"><div><p id="desc">See your design on several garments. Choose colors and camera angles, then check the print area before you render.</p><a id="launch" href="/studio/#build">Open Batch builder ↗</a></div>
+<a id="screen" href="/studio/#build"><img width="1610" height="1060" loading="lazy" src="/build.webp" alt="Batch builder dashboard"></a></div>
+</section>
 <section id="workflow" class="wrap"><small>How it works</small><h2>From file to listing.</h2>
 <div class="flow">
 <a href="/studio/#build"><small>01</small><h3>Bring your designs</h3><p>Drop in artwork, then give each design a SKU to keep your batch organized.</p><div class="crop first"><img loading="lazy" src="/build.webp" alt="Artwork panel showing an uploaded design with its SKU"></div></a>
 <a href="/studio/#mock"><small>02</small><h3>Find the right fit</h3><p>Try your print on a tee, mug or tote. Drag it into place and set the size.</p><div class="crop second"><img loading="lazy" src="/mock.webp" alt="Mountain artwork applied to a shirt"></div></a>
 <a href="/studio/#packs"><small>03</small><h3>Review and export</h3><p>Check your batch side by side with the originals. Export approved images as a ZIP.</p><div class="crop third"><img loading="lazy" src="/build.webp" alt="Review batch control and live preview"></div></a>
 </div></section>
-<section id="tools" class="wrap"><small>Inside Timasla</small><h2>One studio for every edit.</h2>
-<div class="tabs"><button data-tool="build" aria-pressed="true" data-copy="See your design on several garments. Choose colors and camera angles, then check the print area before you render.">Batch builder</button><button data-tool="mock" aria-pressed="false" data-copy="Choose a product, drag your artwork into position and adjust the scale. Download the finished preview.">Quick mockup</button><button data-tool="resize" aria-pressed="false" data-copy="Set a target size for your listing photos. Choose how to fit the artwork into the new dimensions.">Resize</button><button data-tool="convert" aria-pressed="false" data-copy="Keep transparency with PNG or make a smaller WebP copy for your shop.">Convert</button><button data-tool="bulk" aria-pressed="false" data-copy="Apply one size and format to a group of images and download the set in a ZIP.">Bulk editor</button></div>
-<div class="demo"><div><p id="desc">See your design on several garments. Choose colors and camera angles, then check the print area before you render.</p><a id="launch" href="/studio/#build">Open Batch builder ↗</a></div>
-<a id="screen" href="/studio/#build"><img width="1610" height="1060" loading="lazy" src="/build.webp" alt="Batch builder dashboard"></a></div>
-</section>
-<section id="gallery" class="wrap"><small>Design inspiration</small><h2>Explore the lookbook.</h2>
-<p>Browse ideas for prints, products and color palettes.</p>
-<div class="wall"><div><div class="photo original" style="--x:0%;--y:0%" role="img" aria-label="Cherry Club tee"></div><div class="photo " style="--x:0%;--y:100%" role="img" aria-label="Poppies"></div><div class="photo " style="--x:100%;--y:100%" role="img" aria-label="Mountain print"></div></div><div><div class="photo " style="--x:50%;--y:0%" role="img" aria-label="Surfing cat print"></div><div class="photo original" style="--x:100%;--y:0%" role="img" aria-label="Amalfi tote"></div><div class="photo original" style="--x:100%;--y:100%" role="img" aria-label="Embroidered cap"></div></div><div><div class="photo " style="--x:100%;--y:0%" role="img" aria-label="Daisy hoodie"></div><div class="photo " style="--x:50%;--y:50%" role="img" aria-label="Cloud mug"></div><div class="photo " style="--x:0%;--y:50%" role="img" aria-label="Desert drive"></div></div><div><div class="photo original" style="--x:50%;--y:100%" role="img" aria-label="Lemon print"></div><div class="photo " style="--x:100%;--y:50%" role="img" aria-label="Panther tee"></div><div class="photo original" style="--x:50%;--y:0%" role="img" aria-label="Flower mug"></div></div><div><div class="photo original" style="--x:0%;--y:100%" role="img" aria-label="Trails sweatshirt"></div><div class="photo " style="--x:50%;--y:100%" role="img" aria-label="Lobster tote"></div><div class="photo " style="--x:0%;--y:0%" role="img" aria-label="Strawberry tee"></div></div></div><a class="btn" href="/studio/#mock">Try your own design ↗</a></section>
 <section class="wrap split" id="compare"><div class="compare"><img src="/studio/assets/product0.webp" alt="Blank tee"><img class="art" src="/studio/assets/art0.png" alt="Sample artwork"><div class="handle"></div><input aria-label="Reveal artwork" type="range" value="72" oninput="this.parentElement.style.setProperty('--cut',this.value+'%')"><b>Drag to compare</b></div>
 <div><small>Before &amp; after</small><h2>Check the details.</h2><p>Move the slider to see the artwork on fabric. In the QA queue, compare each render with your original, flag placement issues and keep rejected versions out of the final pack.</p><a class="link" href="/studio/#qa">Explore the QA queue →</a></div></section>
 <script>
