@@ -123,3 +123,31 @@ section.wrap{padding-top:64px}#gallery{padding-top:34px}.ghost{margin-left:4px}
 .wall>div:nth-child(even) .original:first-child{background-size:auto 204%}
 @media(max-width:440px){.feature{height:680px}.scene:first-child img{height:54%}.scene:first-child:after{background:linear-gradient(#e5f3ff 46%,transparent 56%)}}
 @media(prefers-reduced-motion:reduce){.scene,.quick a{transition:none}}
+#plans{text-align:center}#plans .offers{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1010px;margin:auto;text-align:left}
+#plans .offers article{padding:clamp(24px,3vw,46px);border-radius:30px;background:linear-gradient(145deg,#fff,#f0f5ff);border:1px solid white;box-shadow:0 8px 30px #101b3910}
+#plans .offers article+article{background:linear-gradient(130deg,#e3eeff,#e1e1ff 65%,#efeaff)}
+.planhead{display:flex;align-items:center;gap:10px;font-size:18px}.planhead svg{color:#2449da}
+.offers h3{font-size:clamp(32px,3.2vw,50px);line-height:1.1;letter-spacing:-.055em;margin:28px 0 4px}
+.offers ul{list-style:none;padding:20px 0;border-top:1px solid #17234121;width:100%;font:500 16px/1.5 DM,system-ui;letter-spacing:0;margin:25px 0 5px}
+.offers li{padding:6px 0 6px 30px;position:relative}.offers li:before{position:absolute;left:0;content:'✓';color:#1443cb}
+.offers .btn{width:100%}.offers p{margin-bottom:0}.note{font-size:14px;margin:25px auto;max-width:660px}
+#faq details:first-child{border-top:1px solid #dee1eb}#faq .link{margin-top:0}#faq h2{margin:12px 0 20px;text-wrap:initial}
+summary{display:flex;justify-content:space-between;gap:20px}
+.outro,.base{width:min(94%,1300px);margin:96px auto 0}
+.outro{background:#ffdc77;border-radius:32px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.outro>div{padding:45px 0 45px 10%;z-index:1}.outro h2{margin:0}.outro p{color:#39301c;margin:18px 0 24px}
+.outro img{width:100%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 23%)}
+.base{background:#fff;border:1px solid #e6e9ef;border-radius:30px;padding:clamp(26px,4vw,60px);margin:18px auto 28px;font-size:15px}
+.baseGrid,.directory{display:grid;grid-template-columns:1.65fr repeat(4,1fr);gap:28px}
+.brand p{font-size:15px;margin:16px 0;max-width:225px}
+.baseGrid h3,.directory h3{font-size:16px;margin:0 0 16px;letter-spacing:-.02em}
+.baseGrid a,.directory a{display:table;margin:10px 0;color:#535a68}.baseGrid .brand a{margin:0}
+.base a:hover,.directory a:hover{color:var(--blue);text-decoration:underline}
+.baseline{border-top:1px solid #e4e6ef;margin-top:34px;padding-top:24px;display:flex;align-items:center;gap:24px;font-size:14px}.baseline span{color:#525865;margin-right:auto}
+.document{width:min(89%,750px);margin:154px auto 98px}.document h1{font-size:clamp(39px,5vw,70px);margin:24px 0}
+.document h2{font-size:26px;letter-spacing:-.035em;margin:36px 0 12px}.document p{font-size:18px;line-height:1.7;color:#434858}
+.document small{display:block;margin-top:22px;font-size:14px;color:#60667a}.document p a,.document>a{color:#143ec9;text-decoration:underline;text-underline-offset:3px}
+.map{max-width:1060px;width:90%}.directory{grid-template-columns:repeat(3,1fr);margin-top:34px}.directory>div{padding:25px;background:white;border-radius:20px}
+@media(max-width:1000px){.baseGrid{grid-template-columns:repeat(4,1fr)}.brand{grid-column:1/-1}.brand p{max-width:440px}.outro img{object-position:35% center}}
+@media(max-width:760px){#plans .offers,.outro{grid-template-columns:1fr}.baseGrid,.directory{grid-template-columns:1fr 1fr;gap:22px 14px}.outro{margin-top:55px}.outro>div{padding:32px 24px 0}.outro img{mask-image:linear-gradient(transparent,#000 22%);max-height:310px}.base{font-size:14px;padding:26px 18px}.baseline{gap:12px;flex-wrap:wrap}.baseline span{width:100%}.baseline a:last-child{margin-left:auto}.document{margin:115px auto 54px}.document p{font-size:16px}.directory>div{padding:15px}.directory a{font-size:14px}}
+@media(max-width:440px){.directory{grid-template-columns:1fr}.baseGrid h3{font-size:15px}.baseGrid a{overflow-wrap:anywhere}.offers ul{font-size:15px}}
