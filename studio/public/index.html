@@ -1,25 +1,55 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Timasla — Mockups and image tools for Etsy sellers</title><meta name="description" content="Create product mockups, resize artwork, convert images and review batches with Timasla."><link rel="stylesheet" href="/landing.css"><script>if(['#png-designs','#workspace-designs','#qa','#blog','#how-it-works'].includes(location.hash))location.replace('/library.html'+location.hash)</script></head>
-<body><main id="home">
-<header><nav><a href="#home">Home</a><a href="#tools">Image Tools</a><a href="#studios">Studios</a></nav>
-<a href="/" class="brand"><i></i>Timasla</a>
-<nav><a class="team" href="https://timasla-creator-studio.icyalbatross129.chatgpt.site/studio/">Team Studio</a><a class="pill" href="/studio/">Open Studio</a></nav>
-<button aria-label="Navigation" aria-expanded="false" onclick="this.setAttribute('aria-expanded',document.querySelector('header').classList.toggle('open'))">☰</button></header>
-<section class="hero">
-<i class="s one"></i><i class="s two"></i><i class="s three"></i><i class="s four"></i><i class="orbit"></i>
-<h1>Turn your designs<br>into <span><i class="s"></i></span> product photos<br>ready for Etsy.</h1>
-<div class="line"><p>Make mockups, edit images and review<br> your listings in one workspace.</p><a class="cta" href="/studio/">Create mockups <b>✦</b></a></div>
-</section>
-<section id="tools" aria-label="Image tools">
-<a href="/studio/tools.html#mock"><div></div>Mockup Generator</a>
-<a href="/studio/tools.html#convert"><div></div>Image Converter</a>
-<a href="/studio/tools.html#resize"><div></div>Image Resizer</a>
-<a href="/studio/tools.html#bulk"><div></div>Bulk Processor</a>
-</section>
-<section id="studios"><div class="line"><h2>Choose your workspace</h2><i class="s"></i></div>
-<div class="cards">
-<a href="/studio/"><strong>Personal Studio</strong><p>Place your artwork on tees and hoodies. Review each color and export approved mockups in one ZIP.</p><span>Open Studio</span></a>
-<a href="https://timasla-creator-studio.icyalbatross129.chatgpt.site/studio/"><strong>Team Studio</strong><p>Share batches with reviewers, track decisions and keep approved files together. Team access required.</p><span>Sign in to Team Studio</span></a>
-<a href="/studio/tools.html"><strong>Image Tools</strong><p>Convert, resize and process images in batches. Keep your files and favorite designs in one place.</p><span>Explore tools</span></a>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timasla Studio — Mockups & image tools for Etsy sellers</title>
+<meta name="description" content="Create product mockups, resize images in bulk and review every colorway before exporting your Etsy listing photos. Start free in your browser.">
+<link rel="icon" href="/studio/assets/mark.png"><link rel="stylesheet" href="/landing.css">
+<script>if(['#png-designs','#workspace-designs','#blog','#qa','#how-it-works'].includes(location.hash))location.replace('/library.html'+location.hash)</script>
+</head><body>
+<header><div class="wrap row"><a href="/"><img class="logo" src="/studio/assets/logo.png" alt="Timasla"></a>
+<nav id="links"><a href="#tools">Tools</a><a href="#workflow">How it works</a><a href="#plans">Plans</a><a href="#faq">FAQ</a></nav>
+<a class="btn" href="/studio/">Open Studio ↗</a><button aria-label="Menu" aria-controls="links" aria-expanded="false">☰</button></div></header>
+<main><div class="intro">
+<h1>Your artwork.<br><span>Ready for Etsy.</span></h1>
+<p>Turn one design into a set of product mockups. Resize, review and export your listing images in one studio.</p>
+<a class="btn" href="/studio/#mock">Create a mockup &nbsp; →</a><a class="btn pale" href="#workflow">See how it works</a>
+<div class="gallery" role="group" aria-label="Design inspiration">
+<div style="--x:50%;--y:100%;--r:-9deg;--d:14%" role="img" aria-label="Framed lemon illustration"></div>
+<div style="--x:50%;--y:0%;--r:-5deg;--d:4%" role="img" aria-label="Daisy mug"></div>
+<div style="--x:0%;--y:0%;--r:0deg;--d:0%" role="img" aria-label="Cherry Club graphic tee"></div>
+<div style="--x:100%;--y:0%;--r:5deg;--d:4%" role="img" aria-label="Amalfi tote"></div>
+<div style="--x:100%;--y:100%;--r:9deg;--d:14%" role="img" aria-label="Lavender cap"></div>
+</div></div>
+<section class="wrap" id="tools"><small>Studio tools</small><h2>What are you making today?</h2>
+<div class="grid">
+<a href="/studio/#mock"><i data-lucide="shirt"></i>Quick mockup<p>Place artwork on a single product.</p></a>
+<a href="/studio/#build"><i data-lucide="layers"></i>Batch builder<p>Mix garments, colors and angles.</p></a>
+<a href="/studio/#qa"><i data-lucide="clipboard-check"></i>QA queue<p>Compare each render with its source.</p></a>
+<a href="/studio/#convert"><i data-lucide="refresh-cw"></i>Image converter<p>Switch formats for different channels.</p></a>
+<a href="/studio/#resize"><i data-lucide="scaling"></i>Image resizer<p>Set the dimensions for your listing.</p></a>
+<a href="/studio/#bulk"><i data-lucide="images"></i>Bulk editor<p>Apply the same settings to a whole set.</p></a>
 </div></section>
-<footer><a class="brand" href="/"><i></i>Timasla</a><a href="/studio/tools.html#files">My files</a><a href="/studio/tools.html#favorites">Favorites</a><a href="/studio/tools.html#help">Help & guides</a></footer>
-</main><script>document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{document.querySelector('header').classList.remove('open');document.querySelector('button').setAttribute('aria-expanded','false')})</script></body></html>
+<section class="wrap split" id="workflow"><div class="compare"><img src="/studio/assets/product0.webp" alt="Blank tee"><img class="art" src="/studio/assets/art0.png" alt="Sample artwork"><div class="handle"></div><input aria-label="Reveal artwork" type="range" value="72" oninput="this.parentElement.style.setProperty('--cut',this.value+'%')"><b>Drag to compare</b></div>
+<div><small>How it works</small><h2>One design, every colorway.</h2>
+<h3>01 &nbsp; Bring your artwork</h3><p>Add your designs and assign SKUs so each file is easy to trace.</p>
+<h3>02 &nbsp; Check the fit</h3><p>Adjust scale and placement. Check the print area and contrast on each fabric before rendering.</p>
+<h3>03 &nbsp; Pack your favorites</h3><p>Approve your picks and download a ZIP with named WebP files and a CSV manifest.</p>
+<a class="link" href="/studio/#build">Build a batch →</a></div></section>
+<section id="plans" class="wrap"><small>Plans</small><h2>Solo or with a team?</h2><div class="split">
+<article><h3>Personal Studio</h3><h2>Free</h2><p>No sign-up. Work in this browser with image tools, mockups and up to 24 variants per batch.</p><a class="btn" href="/studio/">Start free →</a></article>
+<article><h3>Team Studio</h3><h2>Private</h2><p>For authorized members managing shared batches, review decisions and approved downloads.</p><a class="btn pale" href="https://timasla-creator-studio.icyalbatross129.chatgpt.site/studio/">Team sign-in ↗</a></article></div></section>
+<section id="faq" class="wrap split"><div><small>FAQ</small><h2>Good to know.</h2></div><div>
+<details><summary>Can I try it without a design?</summary><p>Yes. Open the batch builder and select sample artwork to test placement and review.</p></details>
+<details><summary>Which products can I preview?</summary><p>Batch builder supports tees and hoodies. Open Quick mockup for individual product options. The gallery above is design inspiration.</p></details>
+<details><summary>Do renders cost money?</summary><p>Personal Studio starts with 100 test credits. Draft previews are free. Each final variant uses one test credit. Refill them for free in the workflow guide.</p></details>
+<details><summary>Where are my files saved?</summary><p>Personal Studio keeps work in this browser on this device. Download your exports before clearing site data or switching devices.</p></details>
+<details><summary>Will the printed product look identical?</summary><p>Mockups are marketing previews. Ink, fabric, lighting and placement can vary. Check your supplier’s specifications and order a sample before promising a match.</p></details>
+<details><summary>Does Timasla publish to Etsy?</summary><p>You control the listing. Download approved images, check the formats your marketplace accepts and upload them yourself.</p></details></div></section>
+<div class="end"><h2>Try it with your artwork.</h2><a class="btn" href="/studio/#files">Open my files →</a></div>
+</main><footer class="wrap row"><a href="/"><img class="logo" src="/studio/assets/logo.png" alt="Timasla"></a><a href="/studio/#help">Studio help</a><a href="/studio/#packs">Approved assets</a><a href="#plans">Plans</a></footer>
+<script src="/studio/assets/icons.js"></script><script>
+const menu=document.querySelector('button'),bar=document.querySelector('nav')
+function toggle(open){bar.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.textContent=open?'×':'☰'}
+menu.onclick=()=>toggle(!bar.classList.contains('open'));bar.onclick=()=>toggle(false);document.onkeydown=e=>{if(e.key==='Escape')toggle(false)}
+window.lucide?.createIcons()
+</script></body></html>
