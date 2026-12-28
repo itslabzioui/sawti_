@@ -1,25 +1,25 @@
 const $=s=>document.querySelector(s),area=$('article'),dlg=$('dialog'),ic=n=>'<i data-lucide="'+n+'"></i>',icons=()=>lucide.createIcons(),esc=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),btn=(t,a,i='',c='',disabled=false)=>`<button class="${c}" onclick="${a}" ${disabled?'disabled':''}>${i?ic(i):''}${t}</button>`,chip=(t,c='')=>'<span class="chip '+c+'">'+esc(t)+'</span>',cap=t=>t[0].toUpperCase()+t.slice(1),date=t=>new Date(t).toLocaleString(),names={tee:'Garment-dyed tee',hoodie:'Hoodie',front:'Front',tight:'Tight crop',clean:'Clean crop'},pics={tee:'assets/product0.webp',hoodie:'assets/hoodie.webp'},bg={},mats={blank:['tee'],color:['ivory','sage'],angle:['front']},initial={size:83,x:0,y:0,rot:0},pages={build:['Batch builder','layers'],qa:['QA queue','clipboard-check'],packs:['Approved assets','package'],history:['Batch history','history'],audit:['Audit log','list-checks'],admin:['Settings','settings-2']}
-let state,editor,admin,reviewer,owner,page=location.hash.slice(1)||'build',arts=[],sel=0,focusV=0,place={...initial},ink='original',safe=false,lock=true,idx=0,timer,drag=null,swatch='ivory',busy=false
+let state,editor,admin,reviewer,owner,page=location.hash.slice(1)||'overview',arts=[],sel=0,focusV=0,place={...initial},ink='original',safe=false,lock=true,idx=0,timer,drag=null,swatch='ivory',busy=false
 function toast(t){clearTimeout(timer);$('#toast').textContent=t;timer=setTimeout(()=>$('#toast').textContent='',5000)}
 function modal(title,s){dlg.innerHTML='<div class="between"><h2>'+title+'</h2>'+btn('','dlg.close()','x','plain').replace('<button','<button aria-label="Close"')+'</div>'+s;icons();dlg.showModal()}
 async function api(path,data){state=await localApi(path,data);owner=admin=false;editor=reviewer=true;return state}
 const variants=()=>state.batches.flatMap(b=>b.items),pending=()=>variants().filter(v=>v.status==='qa_pending'),approved=()=>variants().filter(v=>v.status==='approved')
-const extra={mock:['Quick mockup','shirt'],convert:['Convert','refresh-cw'],resize:['Resize','scaling'],bulk:['Bulk editor','layers'],files:['My files','folder'],library:['PNG library','images'],favorites:['Favorites','heart'],help:['Help','circle-help']}
-Object.assign(pages,extra)
+const extra={scene:['Scene editor','wand-sparkles'],mock:['Quick mockup','shirt'],convert:['Convert','refresh-cw'],resize:['Resize','scaling'],bulk:['Bulk editor','layers'],files:['My files','folder'],library:['PNG library','images'],favorites:['Favorites','heart'],help:['Help','circle-help']}
+Object.assign(pages,extra,{overview:['Dashboard','layout-dashboard']})
 const frame=document.createElement('iframe');frame.title='Image tools';frame.hidden=true;area.after(frame)
 function showTools(){let tool=Object.hasOwn(extra,page);area.hidden=tool;frame.hidden=!tool
 if(tool){if(!frame.src)frame.src='tools.html?panel=1#'+page;else frame.contentWindow.postMessage({page},location.origin)}}
 window.addEventListener('message',async e=>{if(e.source!==frame.contentWindow||e.origin!==location.origin)return
 if(e.data.art instanceof File){await go('build');await upload([e.data.art])}
 else if(!frame.hidden&&Object.hasOwn(extra,e.data.page)&&e.data.page!==page){page=e.data.page;render()}})
-window.addEventListener('hashchange',()=>go(location.hash.slice(1)||'build'))
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)||'overview'))
 async function go(p){if(busy)return;document.body.classList.remove('open');try{await api('state');page=p;idx=0;render();scrollTo(0,0)}catch(e){toast(e.message)}}
 function render(){
-let tabs=['build','mock','qa','packs','convert','resize','bulk','files','library','favorites','history','audit','help']
+let tabs=['overview','scene','mock','build','qa','packs','convert','resize','bulk','files','library','favorites','history','audit','help']
 if(!tabs.includes(page))page=tabs[0];history.replaceState(null,'','#'+page);showTools()
 $('aside').innerHTML='<a class="logo" href="/"><img src="assets/logo.png" alt="Timasla"></a><small>Production</small>'+tabs.map(k=>(k==='files'?'<small>Workspace</small>':k==='convert'?'<small>Image tools</small>':'')+btn(pages[k][0]+(k==='qa'?'<em>'+pending().length+'</em>':''),"go('"+k+"')",pages[k][1],page===k?'selected':'')).join('')+'<div style="flex:1"></div>'+'<a href="https://timasla-creator-studio.icyalbatross129.chatgpt.site/studio/" target="_blank" rel="noopener">Team Studio</a>'+btn('Workflow guide','guide()','circle-help')
 $('header').innerHTML='<button aria-label="Menu" id="menu" class="plain" onclick="document.body.classList.toggle(\'open\')">'+ic('menu')+'</button><span class="row muted crumb">'+ic('panels-top-left')+' Studio '+ic('chevron-right')+'</span><strong>'+pages[page][0]+'</strong><span class="row credit">'+ic(editor?'coins':'shield-check')+(editor?state.credits+' test credits':cap(state.role))+'</span><span class="avatar">'+esc(owner?'AL':state.email.slice(0,2).toUpperCase())+'</span><strong class="role">'+cap(state.role)+'</strong>'
-if(Object.hasOwn(extra,page)){icons();return}area.innerHTML=({build,qa,packs,history:historyPage,audit,admin:settings})[page]();icons();if(page==='build')update()
+if(Object.hasOwn(extra,page)){icons();return}area.innerHTML=({overview,build,qa,packs,history:historyPage,audit,admin:settings})[page]();icons();if(page==='build')update()
 }
 function guide(){modal('Workflow guide','<div class="stack spaced"><p>Assign unique SKUs to PNGs or self-contained SVGs. The matrix creates one variant for every combination. Black or white ink changes the design to a single color.</p><p>Drafts are free. Review all warnings before final rendering. Each saved WebP costs one simulated credit. Reviewers compare the original with the marketing preview and record a decision.</p><p>Use A to approve, R to reject with a reason, and J / K to move through the queue. Only approved variants go into packs.</p><p>Sample colors and fabric maps are approximations. Confirm physical prints, print areas and colors with your supplier.</p><button onclick="dlg.close();topup()">Add 100 free test credits</button><button onclick="clearLocal()">Clear personal workspace</button></div>')}
 async function bitmap(blob){return createImageBitmap(blob)}
@@ -119,3 +119,8 @@ document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault()
 async function start(){try{await api('state');if(editor){await Promise.all(Object.entries(pics).map(async([k,url])=>{let blob=await(await fetch(url)).blob();bg[k]={blob,im:await bitmap(blob)}}));await design(await(await fetch('assets/art0.png')).blob(),'Alpine Sunset.png','ALP-001');arts[0].sample=true}render()}catch(e){area.innerHTML='<div class="panel block">'+esc(e.message)+' '+btn('Retry','location.reload()')+'</div>'}}
 start()
 
+
+function overview(){
+const cards=[['scene','Layer accessories over your photos and change the background.','/collection.webp','0% 0%'],['mock','Try your design on a tee, tote, mug or print.','/lookbook.webp','50% 0%'],['build','Compare colors and angles across your collection.','/lookbook.webp','0% 100%']]
+return '<div class="hub"><div class="cover"><small>TIMASLA STUDIO</small><h1>Style your next shot.</h1><p>100 backgrounds and 100 transparent accessories.</p>'+btn('Open scene editor',"go('scene')",'arrow-up-right','primary')+'</div><h2>Start creating</h2><div class="startgrid">'+cards.map(([k,t,url,pos])=>'<button onclick="go(\''+k+'\')"><div style="background-image:url('+url+');background-position:'+pos+'"></div><strong>'+pages[k][0]+ic('arrow-up-right')+'</strong><span>'+t+'</span></button>').join('')+'</div><h2>Quick actions</h2><div class="shortcuts">'+['resize','convert','bulk','files','qa','packs'].map(k=>btn(pages[k][0]+(k==='qa'?' · '+pending().length:k==='packs'?' · '+approved().length:''),"go('"+k+"')",pages[k][1])).join('')+'</div></div>'
+}
