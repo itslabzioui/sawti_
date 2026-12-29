@@ -53,8 +53,51 @@ async function account(req,env,url){
  await env.DB.batch(ops)
  return json({user},200,[[sid,value,ttl],[challenge,'',0]])
 }
+function signInPage(){
+ return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · Timasla Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 20% 5%,#e2dfff,transparent 55%),radial-gradient(ellipse at 92% 92%,#c6eeff,transparent 52%),#f7f8fe;color:#151728;font:16px system-ui,sans-serif}main{width:min(430px,92vw);padding:42px 18px;text-align:center;background:#ffffffcf;backdrop-filter:blur(22px);border:1px solid white;border-radius:30px;box-shadow:0 20px 70px #35448a1a}img{height:42px;max-width:85%;object-fit:contain}h1{font-size:30px;letter-spacing:-1.3px;margin:27px 0 10px}p{color:#555e76;line-height:1.5;margin:0 auto;max-width:300px}#slot{display:grid;justify-content:center;margin:28px 0;min-height:44px}a{color:#394265;font-size:14px}small{display:block;margin:25px 0 0;color:#67708a}small a{font-size:12px}
+</style><main><a href="/"><img src="/studio/assets/logo.png" alt="Timasla"></a><h1>Sign in to Studio</h1><p>Use your Google account to open your workspace on this device.</p><div id="slot" role="status">Connecting to Google…</div><a href="/">← Back to Timasla</a><small><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></small></main>
+<script>
+const slot=document.getElementById('slot')
+async function post(action,data={}){
+ const r=await fetch('/studio-auth/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Timasla':'studio'},body:JSON.stringify(data),signal:AbortSignal.timeout(15000)})
+ if(!r.ok)throw Error()
+ return r.json()
+}
+function retry(){slot.innerHTML='<p>Sign-in could not finish. <a href="">Try again</a></p>'}
+async function connect(){
+ try{
+ const {clientId,nonce}=await post('challenge')
+ google.accounts.id.initialize({client_id:clientId,nonce,auto_select:false,callback:async({credential})=>{
+ try{slot.textContent='Opening Studio…';const {user}=await post('google',{credential});if(!user)throw Error();location.reload()}catch{retry()}
+ }})
+ slot.replaceChildren()
+ google.accounts.id.renderButton(slot,{theme:'outline',size:'large',shape:'pill',width:250})
+ }catch{retry()}
+}
+if(location.hash==='#signin')history.replaceState(null,'','#overview')
+if('BroadcastChannel' in window){const channel=new BroadcastChannel('Timasla-account');channel.onmessage=()=>location.reload()}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+</script><script src="https://accounts.google.com/gsi/client" async onload="connect()" onerror="retry()"></script></html>`,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-Frame-Options':'SAMEORIGIN','Referrer-Policy':'strict-origin-when-cross-origin'}})
+}
+async function studio(req,env,url){
+ if(url.origin!=='https://timasla.com'||url.pathname==='/studio')return Response.redirect('https://timasla.com'+(url.pathname==='/studio'?'/studio/':url.pathname)+url.search,302)
+ const s=await account(req,env,new URL('/studio-auth/session',url))
+ if(!(await s.json()).user){
+ if(req.method==='GET'&&(req.headers.get('Accept')?.includes('text/html')||['/studio/','/studio/index','/studio/index.html'].includes(url.pathname)))return signInPage()
+ return json({error:'Sign in required'},401)
+ }
+ const response=await env.ASSETS.fetch(req)
+ const out=new Response(response.body,response)
+ out.headers.set('Cache-Control','private, no-store')
+ return out
+}
 export default {async fetch(req,env,ctx){
  const url=new URL(req.url)
+ if(url.pathname==='/studio'||url.pathname.startsWith('/studio/')){
+  try{return await studio(req,env,url)}catch{return json({error:'Studio temporarily unavailable'},503)}
+ }
  if(!url.pathname.startsWith('/studio-auth/'))return original.fetch(req,env,ctx)
  try{return await account(req,env,url)}catch{return json({error:'Sign-in temporarily unavailable'},503)}
 }}
