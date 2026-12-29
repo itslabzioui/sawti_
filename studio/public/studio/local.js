@@ -40,5 +40,5 @@ async function localApi(path,data){
  }catch(e){fail(e);tx.abort()}}
  })
 }
-async function clearLocal(){if(confirm('Remove all local Studio batches, images and review history from this browser?')){await localApi('clear');location.reload()}}
+async function clearLocal(){if(confirm('Clear local batches and reviews? Saved projects and My files are kept.')){await localApi('clear');location.reload()}}
 async function topup(){await api('credits',{});render()}

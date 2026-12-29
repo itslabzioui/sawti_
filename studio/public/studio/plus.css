@@ -1,0 +1,45 @@
+body{background:linear-gradient(145deg,#f0f6ff,#f7f8fc 50%,#eff4ff) fixed}
+aside{background:#ffffffd9;backdrop-filter:blur(22px);padding:15px 12px;scrollbar-width:thin}
+aside details{flex:none}
+aside summary{cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:#596887;font-weight:700;padding:12px 9px 7px}
+aside details button{width:100%;min-height:38px;text-align:left;padding:9px 12px;font-size:14px}
+aside details button.selected{color:#123dcd;background:#e4edff}
+header .theme{margin-left:6px;padding:8px;border-radius:50%}
+.line,.saveRow,.scBar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.saveRow{margin:12px 0 20px}
+.hub .welcome{background:radial-gradient(ellipse at left top,#c1f6ee,transparent 65%),linear-gradient(135deg,#edf4ff,#b4caff);position:relative;isolation:isolate;overflow:hidden;border-radius:28px;padding:clamp(24px,3.5vw,52px);border:1px solid #fff;box-shadow:inset 0 1px 4px white,0 8px 30px #1736860c}
+.welcome img{position:absolute;width:50%;height:100%;object-fit:cover;object-position:36%;right:0;top:0;mask-image:linear-gradient(90deg,transparent,#000 37%);z-index:-1}
+.welcome>div{width:64%}.welcome h1{font-size:clamp(32px,3.5vw,56px);letter-spacing:-.065em;margin:13px 0 8px;line-height:1.05;overflow-wrap:anywhere}.welcome small{font-weight:750;letter-spacing:2px;color:#22449d}
+.welcome .line{margin-top:25px}.welcome button,.welcome button.primary{border-radius:30px;padding:12px 16px}
+.figures{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0}
+.figures button,.projectLine,.hub .startgrid button,.shortcuts button{background:linear-gradient(130deg,#fffe,#ffffff90);border:1px solid white;box-shadow:0 5px 18px #142b6709,inset 0 1px 2px white;border-radius:18px}
+.figures button{display:grid;text-align:left;justify-content:start;padding:18px;color:#52617b;gap:4px}
+.figures b{font-size:29px;color:#172447}.foot{margin:18px 0;color:#52617b}
+.projectLine{display:flex;gap:6px;align-items:center;padding:8px;margin:7px 0}
+.projectLine button:first-child{background:transparent;border:none;text-align:left;justify-content:start;flex:1;min-width:0;overflow-wrap:anywhere}
+.projectLine small{display:block;color:#65748e;font-weight:400;margin-top:4px}
+.startgrid img{display:block;width:100%;height:clamp(140px,14vw,220px);object-fit:cover;border-radius:13px}
+.startgrid button:first-child img{object-fit:contain;background:#e0ecff}
+.config{display:grid;gap:13px;align-content:start}.config input:not([type=checkbox]),.config select,.config textarea,.saveRow select,.panel label input:not([type=range]){display:block;width:100%;box-sizing:border-box;border:1px solid #d6dfef;background:white;color:#142141;border-radius:10px;padding:10px;font:15px DM,Arial;margin-top:6px}
+.config input[type=color]{height:46px}
+.config video,.chosenArt,.two img,.two canvas,#renders canvas{width:100%;object-fit:contain;max-height:360px;border-radius:16px}
+.chosenArt{background:linear-gradient(130deg,#edf2ff,#fff);padding:18px}
+.two,#renders{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}#renders canvas:only-child{grid-column:1/-1}#renders{margin-top:16px}
+.config{max-width:760px} .saveRow select{width:auto}.grid .tile button.outline{margin:4px;max-width:95%;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+html.night{color-scheme:dark;background:#0b1122}
+.night body{background:#0f1629;color:#f3f6ff;--line:#35415c;--gray:#bac5da;--dark:#edf4ff}
+.night :is(aside,header,article,.panel,.projectLine,.figures button,dialog,.hub button,.sceneStudio>div>div,.search,.item,.tile,.tool,.welcome,.scPanel,.scWork,.scLib,.block,.preview,.drop,.layout>div){background:#19233a;color:#f1f4ff;border-color:#35435f}
+.night :is(h1,h2,h3,b,strong,label,summary,p,small,aside button,aside a,.sceneStudio,.startgrid span,.foot,.muted,.projectLine small,.credit){color:#d4e1fb}
+.night :is(button,a,input,select,textarea,.panel input,.panel select,.config textarea,.sceneStudio button,.sceneStudio select):not(.primary):not(.logo){background:#202f4f;color:#f2f6ff;border-color:#3c4a66}
+.night button.selected,.night button.primary,.night button:hover{background:#3459da!important;color:white!important}
+.night .logo{background:#fff;border-radius:14px}.night .welcome img{opacity:.5}
+@media(max-width:1000px){.figures button{padding:12px;font-size:12px}.welcome>div{width:75%}.figures{gap:6px}}
+@media(max-width:740px){.hub .welcome{padding:23px 16px 140px}.welcome>div{width:100%}.welcome img{width:100%;height:148px;top:auto;bottom:0;mask-image:linear-gradient(transparent,black 25%)}.welcome .line{gap:6px;margin-top:16px}.welcome button,.welcome button.primary{padding:10px;font-size:12px}.figures{grid-template-columns:repeat(3,1fr)}.figures button{font-size:11px}.projectLine button{padding:6px;font-size:12px}.projectLine button:not(:first-child) svg{display:none}.startgrid img{width:27%;float:left;height:88px;margin-right:12px}.hub .startgrid button{min-height:105px}.line button{font-size:13px}.scBar #exportL{margin-left:0}.theme{flex-shrink:0}.shortcuts button{min-width:0;overflow-wrap:anywhere}.editor>*{min-width:0}}
+
+@media(max-width:600px){.projectLine{flex-wrap:wrap}.projectLine button:first-child{flex-basis:100%}.projectLine button:not(:first-child){padding:7px 12px}.saveRow input[type=file]{max-width:100%}.saveRow label{min-width:0}}
+.night .credit,.night aside em,.night .chip{background:#263856;color:#edf4ff}
+.night :is(.panel,.preview) :is(input,select,textarea){background:#18233b;color:#f1f5ff}
+.night .welcome .line button:not(.primary){background:#192641!important;color:#eff5ff!important}
+.night .startgrid img{background:#eff3ff}
+.night button.selected{color:white!important}

@@ -44,21 +44,21 @@ root.innerHTML=`<div class="scBar"><label class="scUpload">＋ Add photos<input 
 <div class="finder"><input id="scSearch" type="search" placeholder="Search accessories" aria-label="Search library"><select id="group" aria-label="Category"></select></div>
 <div id="tiles"></div><div class="scBottom"><button id="clearBg">Transparent</button><button id="packL">100 PNGs ↓</button></div>
 <small>Stickers 17–100 adapted from <a target="_blank" rel="noopener" href="https://github.com/jdecked/twemoji">Twemoji</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small></div>
-<div class="scWork"><div class="pad"><button id="firstPhoto">＋ Add a photo or choose an accessory</button><canvas tabindex="0" aria-label="Composition. Drag artwork or use arrow keys to position it."></canvas></div><div class="scFoot"><select id="ratio" aria-label="Canvas size"><option value="1600,1600">Square · 1600 × 1600</option><option value="1600,2000">Portrait · 1600 × 2000</option><option value="2000,1500">Landscape · 2000 × 1500</option><option value="1080,1920">Story · 1080 × 1920</option></select><button id="batchL">To batch ↗</button></div><small>Drag a layer to position it. Use transparent artwork to reveal the background. Save your work before leaving.</small></div>
+<div class="scWork"><div class="pad"><button id="firstPhoto">＋ Add a photo or choose an accessory</button><canvas tabindex="0" aria-label="Composition. Drag artwork or use arrow keys to position it."></canvas></div><div class="scFoot"><select id="ratio" aria-label="Canvas size"><option value="1600,1600">Square · 1600 × 1600</option><option value="1600,2000">Portrait · 1600 × 2000</option><option value="2000,1500">Landscape · 2000 × 1500</option><option value="1080,1920">Story · 1080 × 1920</option></select><button id="batchL">To batch ↗</button></div><small>Drag a layer to position it. Use transparent artwork to reveal the background. Autosaved on this device. Save a named copy to keep a version.</small></div>
 <div class="scPanel"><h3>Layers</h3><div id="layers"></div><div id="settings"><div class="scActions"><button id="front" title="Move forward" aria-label="Move forward">↑</button><button id="back" title="Move backward" aria-label="Move backward">↓</button><button id="copyL">Copy</button><button id="removeL">Delete</button></div>
-`+[['Scale','w',3,200],['Rotation','r',-180,180],['Opacity','o',0,100]].map(([label,k,min,max])=>`<label>${label}<output></output><input type="range" min="${min}" max="${max}" data-k="${k}"></label>`).join('')+`<button id="centerL">Center</button> <button id="flip">Flip</button><button id="oneL">Source PNG ↓</button></div><p id="statusL" role="status"></p></div></div>`
+`+[['Scale','w',3,200],['Rotation','r',-180,180],['Opacity','o',0,100],['Shadow','shadow',0,70],['Light','light',20,180]].map(([label,k,min,max])=>`<label>${label}<output></output><input type="range" min="${min}" max="${max}" data-k="${k}"></label>`).join('')+`<button id="centerL">Center</button> <button id="flip">Flip</button><button id="oneL">Source PNG ↓</button></div><p id="statusL" role="status"></p></div></div>`
 const canvas=el('canvas'),ctx=canvas.getContext('2d'),status=el('#statusL')
 let state={list:[],selected:-1,bg:null,ratio:'1600,1600'},undo=[],redo=[],isBg=false,drag=null,shown=false,request=0
 const layer=()=>state.list[state.selected],snap=()=>({...state,list:state.list.map(l=>({...l}))})
 function remember(){undo.push(snap());if(undo.length>25)undo.shift();redo=[]}
 function travel(a,b){if(!a.length)return;b.push(snap());state=a.pop();refresh()}
-function draw(){
+function draw(){clearTimeout(tick);if(state.list.length||state.bg)tick=setTimeout(()=>saveScene(),650);
  const W=canvas.width,H=canvas.height
  ctx.clearRect(0,0,W,H)
  if(state.bg){const d=Math.max(W,H);ctx.drawImage(state.bg,(W-d)/2,(H-d)/2,d,d)}
  for(let l of state.list){
  const w=W*l.w/100,h=w*l.img.height/l.img.width
- ctx.save();ctx.translate(l.x*W,l.y*H);ctx.rotate(l.r*Math.PI/180);ctx.scale(l.flip?-1:1,1);ctx.globalAlpha=l.o/100;ctx.drawImage(l.img,-w/2,-h/2,w,h);ctx.restore()
+ ctx.save();ctx.translate(l.x*W,l.y*H);ctx.rotate(l.r*Math.PI/180);ctx.scale(l.flip?-1:1,1);ctx.globalAlpha=l.o/100;if(l.light!==100)ctx.filter='brightness('+(l.light||100)+'%)';if(l.shadow){ctx.shadowColor='#11162b88';ctx.shadowBlur=l.shadow;ctx.shadowOffsetY=l.shadow*.5}ctx.drawImage(l.img,-w/2,-h/2,w,h);ctx.restore()
  }
 }
 el('#firstPhoto').onclick=()=>el('input[type=file]').click()
@@ -66,7 +66,8 @@ function controls(){
  el('#firstPhoto').hidden=!!(state.list.length||state.bg)
 
  const l=layer();el('#settings').hidden=!l
- if(l)for(const input of root.querySelectorAll('[data-k]')){const k=input.dataset.k;input.value=l[k];input.previousElementSibling.value=l[k]+(k==='r'?'°':'%')}
+ el('#fixL').textContent=l?.locked?'Unlock':'Lock'
+ if(l)for(const input of root.querySelectorAll('[data-k]')){const k=input.dataset.k;input.disabled=!!l.locked;input.value=l[k];input.previousElementSibling.value=l[k]+(k==='r'?'°':'%')}
  el('#undoL').disabled=!undo.length;el('#redoL').disabled=!redo.length
  el('#front').disabled=state.selected===state.list.length-1;el('#back').disabled=state.selected<1
 }
@@ -75,13 +76,13 @@ function refresh(){
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  el('#ratio').value=state.ratio
  const container=el('#layers');container.replaceChildren()
- state.list.forEach((l,i)=>{const b=document.createElement('button');b.textContent=l.name;b.classList.toggle('on',i===state.selected);b.onclick=()=>{state.selected=i;refresh()};container.prepend(b)})
+ state.list.forEach((l,i)=>{const b=document.createElement('button');b.textContent=(l.locked?'🔒 ':'')+(l.group?l.group+' · ':'')+l.name;b.classList.toggle('on',i===state.selected);b.onclick=()=>{state.selected=i;refresh()};container.prepend(b)})
  if(!state.list.length)container.textContent='Add photos or accessories to get started.'
  controls();draw()
 }
-function place(img,name,w){remember();state.list.push({img,name,x:.5,y:.5,w:w||Math.round(Math.min(90,90*canvas.height/canvas.width*img.width/img.height)),o:100,r:0,flip:false});state.selected=state.list.length-1;refresh()}
+function place(img,name,w){remember();state.list.push({img,name,x:.5,y:.5,w:w||Math.round(Math.min(90,90*canvas.height/canvas.width*img.width/img.height)),o:100,shadow:0,light:100,r:0,flip:false});state.selected=state.list.length-1;refresh()}
 async function add(src,name){place(await imageOf(src),name)}
-function change(fn){remember();fn(layer());refresh()}
+function change(fn){if(layer()?.locked)return toast('Unlock the layer first.');remember();fn(layer());refresh()}
 function order(d){change(()=>{let i=state.selected;state.list.splice(i+d,0,state.list.splice(i,1)[0]);state.selected+=d})}
 el('#front').onclick=()=>order(1);el('#back').onclick=()=>order(-1)
 el('#centerL').onclick=()=>change(l=>l.x=l.y=.5)
@@ -105,10 +106,10 @@ canvas.onpointerdown=e=>{
  if(u<0||v<0||u>=1||v>=1)continue
  pixel.clearRect(0,0,1,1);pixel.drawImage(l.img,u*l.img.width,v*l.img.height,1,1,0,0,1,1)
  if(pixel.getImageData(0,0,1,1).data[3]<12)continue
- state.selected=i;remember();drag=[l.x-x,l.y-y];canvas.setPointerCapture(e.pointerId);refresh();break
+ state.selected=i;if(l.locked){refresh();break}remember();drag=[l.x-x,l.y-y];canvas.setPointerCapture(e.pointerId);refresh();break
  }}
 const clamp=v=>Math.min(1,Math.max(0,v))
-canvas.onpointermove=e=>{if(!drag)return;const [x,y]=point(e);layer().x=clamp(x+drag[0]);layer().y=clamp(y+drag[1]);draw()}
+canvas.onpointermove=e=>{if(!drag)return;const [x,y]=point(e);moveTo(clamp(x+drag[0]),clamp(y+drag[1]));draw()}
 canvas.onlostpointercapture=()=>drag=null
 canvas.onkeydown=e=>{if(!layer()||!e.key.startsWith('Arrow'))return;e.preventDefault();let d=e.shiftKey?.025:.003;change(l=>{l.x=clamp(l.x+d*((e.key==='ArrowRight')-(e.key==='ArrowLeft')));l.y=clamp(l.y+d*((e.key==='ArrowDown')-(e.key==='ArrowUp')))})}
 el('input[type=file]').onchange=async e=>{
@@ -150,5 +151,52 @@ el('#packL').onclick=async e=>{
  zip(out)}catch{status.textContent='Download failed. Please retry.'}finally{b.disabled=false;b.textContent='100 PNGs ↓'}
 }
 function mount(app){app.replaceChildren(root);if(!shown){shown=true;switchTab(false);refresh()}}
-return {mount,add}
+let tick,revision=0
+const packed=new WeakMap()
+function picture(im){
+ if(!im)return null
+ if(!packed.has(im)){const c=surface(im.width);c.height=im.height;c.getContext('2d').drawImage(im,0,0);packed.set(im,encode(c))}
+ return packed.get(im)
+}
+async function saveScene(manual=false){
+ const marker=++revision,copy=snap()
+ try{copy.bg=await picture(copy.bg);copy.list=await Promise.all(copy.list.map(async l=>({...l,img:await picture(l.img)})))
+ if(manual||marker===revision)await stash({kind:'scene',scene:copy},manual)
+ }catch(e){toast('Could not save this composition. Download a PNG copy.')}}
+async function restore(data){
+ clearTimeout(tick);revision++
+ const decode=async b=>{if(!b)return null;const u=URL.createObjectURL(b);try{return await imageOf(u)}finally{URL.revokeObjectURL(u)}}
+ const next=data||{list:[],selected:-1,bg:null,ratio:'1600,1600'}
+ next.bg=await decode(next.bg)
+ for(let l of next.list)l.img=await decode(l.img)
+ state=next;undo=[];redo=[];refresh()
+}
+el('.scBar').insertAdjacentHTML('beforeend','<button id="typeL">+ Text</button><button id="logoL">Brand logo</button><button id="projectL">Save project</button>')
+el('#projectL').onclick=()=>saveScene(true)
+el('#logoL').onclick=()=>{if(!localStorage.brandLogo)return toast('Upload a logo in Brand kit first.');add(localStorage.brandLogo,'Brand logo')}
+el('#typeL').onclick=()=>{
+ modal(`<h2>Add text</h2><div class="panel"><label>Text<input id="letters" maxlength="55" value="Your text"></label><label>Font<select id="face"><option>DM</option><option>Georgia</option><option>Impact</option><option>monospace</option><option>cursive</option></select></label><label>Color<input type="color" id="fillText"></label><label>Outline<input type="color" id="edgeColor" value="#ffffff"></label><label>Stroke<input type="range" min="0" max="16" value="0" id="edge"></label><label>Curve<select id="bend"><option value="0">Straight</option><option value="1">Arch</option><option value="2">Circle</option></select></label><button id="putType" class="primary">Add layer</button></div>`)
+ $('#fillText').value=localStorage.brandColor||'#1426ff';$('#face').value=localStorage.brandFont||'DM'
+ $('#putType').onclick=()=>{
+ let t=$('#letters').value.trim();if(!t)return
+ let c=surface(1800),mode=+$('#bend').value;c.height=mode===2?1800:mode?1060:400
+ let g=c.getContext('2d');g.font='bold 240px '+$('#face').value;g.fillStyle=$('#fillText').value;g.strokeStyle=$('#edgeColor').value;g.lineWidth=+$('#edge').value||1;g.textBaseline='middle';g.textAlign='center'
+ function write(s){if(+$('#edge').value)g.strokeText(s,0,0,1690);g.fillText(s,0,0,1690)}
+ if(!mode){g.translate(900,200);write(t)}else{
+ let letters=Array.from(t),inc=Math.PI*(mode===2?2:.89)/letters.length
+ g.translate(900,900);let size=Math.min(235,670*inc);g.font='bold '+size+'px '+$('#face').value
+ letters.forEach((ch,i)=>{g.save();g.rotate((i-(letters.length-1)/2)*inc);g.translate(0,-705);write(ch);g.restore()})}
+ dlg.close();place(c,t,66)}
+}
+el('#settings').insertAdjacentHTML('beforeend','<button id="fixL">Lock</button> <button id="groupL">Link layers</button>')
+el('#fixL').onclick=()=>{remember();layer().locked=!layer().locked;refresh()}
+el('#groupL').onclick=()=>{const n=prompt('Group name for linked movement. Leave blank to unlink.',layer().group||'');if(n!==null)change(l=>l.group=n.trim())}
+function moveTo(x,y){
+ let a=layer();if(!a||a.locked)return
+ if(Math.abs(x-.5)<.012)x=.5;if(Math.abs(y-.5)<.012)y=.5
+ for(let b of state.list)if(a!==b&&a.group&&a.group===b.group&&!b.locked){b.x=clamp(b.x+x-a.x);b.y=clamp(b.y+y-a.y)}
+ a.x=x;a.y=y
+}
+return {mount,add,restore,saveScene}
+
 })()
