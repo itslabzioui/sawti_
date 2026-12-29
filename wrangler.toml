@@ -10,4 +10,5 @@ database_id = "8316e575-54f9-447e-883c-4faa33ed1447"
 
 [assets]
 directory = "./studio/public"
-
+binding = "ASSETS"
+run_worker_first = ["/studio", "/studio/*", "!/studio/assets/*"]
