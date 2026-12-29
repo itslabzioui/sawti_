@@ -8,7 +8,7 @@ const extra={scene:['Scene editor','wand-sparkles'],mock:['Quick mockup','shirt'
 Object.assign(pages,extra,{overview:['Dashboard','layout-dashboard']})
 const frame=document.createElement('iframe');frame.title='Image tools';frame.hidden=true;area.after(frame)
 function showTools(){let tool=Object.hasOwn(extra,page);area.hidden=tool;frame.hidden=!tool
-if(tool){if(!frame.src)frame.src='tools.html?panel=1#'+page;else frame.contentWindow.postMessage({page},location.origin)}}
+if(tool){if(!frame.src)frame.src='tools.html?v=20261229b&panel=1#'+page;else frame.contentWindow.postMessage({page},location.origin)}}
 window.addEventListener('message',async e=>{if(e.source!==frame.contentWindow||e.origin!==location.origin)return
 if(e.data.art instanceof File){await go('build');await upload([e.data.art])}
 else if(!frame.hidden&&Object.hasOwn(extra,e.data.page)&&e.data.page!==page){page=e.data.page;render()}})
@@ -19,6 +19,7 @@ let tabs=Object.values(groups).flat()
 if(!Object.hasOwn(extra,page))area.removeAttribute('hidden')
 if(!tabs.includes(page))page=tabs[0];history.replaceState(null,'','#'+page);showTools()
 $('aside').innerHTML=sidebar()
+for(const b of $('aside').querySelectorAll('button'))b.setAttribute('aria-label',b.textContent.trim())
 $('header').innerHTML='<button aria-label="Menu" id="menu" class="plain" onclick="document.body.classList.toggle(\'open\')">'+ic('menu')+'</button><span class="row muted crumb">'+ic('panels-top-left')+' Studio '+ic('chevron-right')+'</span><strong>'+pages[page][0]+'</strong><span class="row credit">'+ic(editor?'coins':'shield-check')+(editor?state.credits+' test credits':cap(state.role))+'</span><span class="avatar">'+esc(owner?'AL':state.email.slice(0,2).toUpperCase())+'</span><strong class="role">'+cap(state.role)+'</strong>'
 $('header').insertAdjacentHTML('beforeend',btn('','toggleTheme()','moon','theme').replace('<button','<button aria-label="Toggle dark mode"'))
 if(Object.hasOwn(extra,page)){area.replaceChildren();icons();return}area.innerHTML=({overview:home,projects,prefs,calendar,build,qa,packs,history:historyPage,audit,admin:settings})[page]();icons();decorate();if(page==='build')update()
@@ -38,7 +39,7 @@ if(!file.name && name==='Alpine Sunset.png'){let g=pixels(im,512),p=g.getImageDa
 let stats=inspect(im);if(stats.empty)throw Error('No visible artwork.')
 let c=surface(1);c.width=Math.max(1,Math.round(im.width*Math.min(1,2048/Math.max(im.width,im.height))));c.height=Math.max(1,Math.round(im.height*Math.min(1,2048/Math.max(im.width,im.height))));c.getContext('2d').drawImage(im,0,0,c.width,c.height)
 let proof=await c.convertToBlob();arts.push({name,sku,im,proof,original:src,stats,svg,url:URL.createObjectURL(proof)})}
-async function upload(files){if(!files.length)return;if(frame.src)frame.contentWindow.postMessage({save:files.filter(f=>f.type==="image/png")},location.origin);else{frame.src="tools.html?panel=1#files";frame.addEventListener("load",()=>frame.contentWindow.postMessage({save:files.filter(f=>f.type==="image/png")},location.origin),{once:true})}if(arts.length===1&&arts[0].sample){arts[0].im.close();URL.revokeObjectURL(arts[0].url);arts=[]}let err=[];for(let f of files){try{let sku=f.name.replace(/\.[^.]+$/,'').replace(/[^\w-]/g,'-').slice(0,42)||'DESIGN';await design(f,f.name,sku);sel=arts.length-1}catch(e){err.push(f.name+' · '+e.message)}}render();if(err.length)toast(err.join(' / '))}
+async function upload(files){if(!files.length)return;if(frame.src)frame.contentWindow.postMessage({save:files.filter(f=>f.type==="image/png")},location.origin);else{frame.src="tools.html?v=20261229b&panel=1#files";frame.addEventListener("load",()=>frame.contentWindow.postMessage({save:files.filter(f=>f.type==="image/png")},location.origin),{once:true})}if(arts.length===1&&arts[0].sample){arts[0].im.close();URL.revokeObjectURL(arts[0].url);arts=[]}let err=[];for(let f of files){try{let sku=f.name.replace(/\.[^.]+$/,'').replace(/[^\w-]/g,'-').slice(0,42)||'DESIGN';await design(f,f.name,sku);sel=arts.length-1}catch(e){err.push(f.name+' · '+e.message)}}render();if(err.length)toast(err.join(' / '))}
 function remove(i){URL.revokeObjectURL(arts[i].url);arts[i].im.close();arts.splice(i,1);sel=0;render()}
 function matrix(){let result=[];for(let [index,d] of arts.entries())for(let blank of mats.blank)for(let color of mats.color)for(let angle of mats.angle){
 let hex=palette[color],L=lum(rgb(hex)),light=d.stats.light,low=Math.abs(light-L)<62,mode=ink==='auto'?(low?(L<130?'white':'black'):'original'):ink

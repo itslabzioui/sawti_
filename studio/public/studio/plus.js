@@ -12,7 +12,7 @@ function collectionBar(){return '<div class="line saveRow"><select aria-label="C
 function assign(id){let f=get(id),n=prompt('Collection name',groupOf(f));if(n!==null){localStorage['collection.'+id]=n.trim();favGroup='';render()}}
 function fresh(k){q.value="";if(k==='scene')Scene.restore();else if(k==='mock'||k==='listing'){reset();look='Original';texture=100;product=0;design=art[0];project={};render()}}
 function snapshot(k){return {kind:k,product,scale,x,y,look,texture,project:{...project},design:{...design,src:design.blob?'':design.src}}}
-function scheduleMock(){let r=snapshot('mock');clearTimeout(mockTimer);if(design.blob||x||y||product||scale!==1||texture!==100||look!=='Original'||design!==art[0])mockTimer=setTimeout(()=>stash(r),450)}
+function scheduleMock(){let r=snapshot('mock');if(design.blob||x||y||product||scale!==1||texture!==100||look!=='Original'||design!==art[0]){clearTimeout(mockTimer);mockTimer=setTimeout(()=>stash(r),450)}}
 async function restoreWork(r){if(r.kind==='scene'){await Scene.restore(r.scene);return}
  ;({product,scale,x,y,look,texture,project,design}=r);if(design.blob)design.src=URL.createObjectURL(design.blob);render()}
 function enhance(){
