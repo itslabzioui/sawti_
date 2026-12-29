@@ -173,10 +173,10 @@ async function restore(data){
 }
 el('.scBar').insertAdjacentHTML('beforeend','<button id="typeL">+ Text</button><button id="logoL">Brand logo</button><button id="projectL">Save project</button>')
 el('#projectL').onclick=()=>saveScene(true)
-el('#logoL').onclick=()=>{if(!localStorage.brandLogo)return toast('Upload a logo in Brand kit first.');add(localStorage.brandLogo,'Brand logo')}
+el('#logoL').onclick=()=>{if(!prefsStore.brandLogo)return toast('Upload a logo in Brand kit first.');add(prefsStore.brandLogo,'Brand logo')}
 el('#typeL').onclick=()=>{
  modal(`<h2>Add text</h2><div class="panel"><label>Text<input id="letters" maxlength="55" value="Your text"></label><label>Font<select id="face"><option>DM</option><option>Georgia</option><option>Impact</option><option>monospace</option><option>cursive</option></select></label><label>Color<input type="color" id="fillText"></label><label>Outline<input type="color" id="edgeColor" value="#ffffff"></label><label>Stroke<input type="range" min="0" max="16" value="0" id="edge"></label><label>Curve<select id="bend"><option value="0">Straight</option><option value="1">Arch</option><option value="2">Circle</option></select></label><button id="putType" class="primary">Add layer</button></div>`)
- $('#fillText').value=localStorage.brandColor||'#1426ff';$('#face').value=localStorage.brandFont||'DM'
+ $('#fillText').value=prefsStore.brandColor||'#1426ff';$('#face').value=prefsStore.brandFont||'DM'
  $('#putType').onclick=()=>{
  let t=$('#letters').value.trim();if(!t)return
  let c=surface(1800),mode=+$('#bend').value;c.height=mode===2?1800:mode?1060:400

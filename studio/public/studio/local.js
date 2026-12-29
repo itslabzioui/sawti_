@@ -1,5 +1,5 @@
 const localDB=new Promise((ok,fail)=>{
- const r=indexedDB.open('Timasla-Personal-Studio',1)
+ const r=indexedDB.open(dbName('Timasla-Personal-Studio'),1)
  r.onupgradeneeded=()=>r.result.createObjectStore('workspace')
  r.onsuccess=()=>ok(r.result)
  r.onerror=()=>fail(r.error)

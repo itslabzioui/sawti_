@@ -1,5 +1,5 @@
 name = "billowing-rain-cd89"
-main = "plan-for-me-worker.mjs"
+main = "router.mjs"
 compatibility_date = "2026-04-15"
 
 [[d1_databases]]
@@ -10,3 +10,4 @@ database_id = "8316e575-54f9-447e-883c-4faa33ed1447"
 
 [assets]
 directory = "./studio/public"
+

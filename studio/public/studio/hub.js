@@ -10,14 +10,14 @@ const groups={
 }
 Object.assign(extra,{cut:['Background remover','eraser'],upscale:['Upscaler','maximize'],listing:['Etsy listing studio','store'],movie:['Product video','film'],brand:['Brand kit','palette']})
 Object.assign(pages,extra,{projects:['Projects','folders'],calendar:['Seasonal calendar','calendar'],prefs:['Settings','settings'],scene:['Design & scene editor','wand-sparkles']})
-function sidebar(){return '<a href="/" class="logo"><img src="assets/logo.png" alt="Timasla"></a>'+Object.entries(groups).map(([n,keys])=>'<details '+(keys.includes(page)||!localStorage['fold'+n]?'open':'')+' ontoggle="localStorage[\'fold'+n+'\']=this.open?\'\':1"><summary>'+n+'</summary>'+keys.map(k=>btn(pages[k][0]+(k==='qa'?' <em>'+pending().length+'</em>':''),"go('"+k+"')",pages[k][1],page===k?'selected':'')).join('')+'</details>').join('')+'<a href="https://timasla-creator-studio.icyalbatross129.chatgpt.site/studio/" target="_blank" rel="noopener">Team Studio ↗</a>'+btn('Workflow guide','guide()','circle-help')}
+function sidebar(){return '<a href="/" class="logo"><img src="assets/logo.png" alt="Timasla"></a>'+accountArea()+Object.entries(groups).map(([n,keys])=>'<details '+(keys.includes(page)||!prefsStore['fold'+n]?'open':'')+' ontoggle="prefsStore[\'fold'+n+'\']=this.open?\'\':1"><summary>'+n+'</summary>'+keys.map(k=>btn(pages[k][0]+(k==='qa'?' <em>'+pending().length+'</em>':''),"go('"+k+"')",pages[k][1],page===k?'selected':'')).join('')+'</details>').join('')+'<a href="https://timasla-creator-studio.icyalbatross129.chatgpt.site/studio/" target="_blank" rel="noopener">Team Studio ↗</a>'+btn('Workflow guide','guide()','circle-help')}
 const quick=(k,label=pages[k][0])=>btn(label,"go('"+k+"')",pages[k][1])
 function home(){
- const name=localStorage.studioName
+ const name=prefsStore.studioName||localAccount().user?.name
  return `<div class="hub"><div class="welcome"><div><small>PERSONAL STUDIO</small><h1>${name?'Welcome back, '+esc(name):'What will you create?'}</h1><p>Drop a PNG, JPG or WebP here to start a mockup.</p><div class="line">${btn('New project','newWork()','plus','primary')}${btn('Upload design',"document.querySelector('#openfile').click()",'upload')}${btn('Watch demo','demo()','play')}</div><input hidden id="openfile" type="file" accept="image/png,image/jpeg,image/webp"></div><img src="assets/hero.webp" alt="Sun Club collection"></div>
  <div class="figures">${[['projects','Projects','–'],['files','Files','–'],['history','Mockups',variants().filter(v=>v.result).length],['qa','Awaiting review',pending().length],['packs','Approved',approved().length]].map(([k,n,v])=>`<button onclick="go('${k}')"><b id="num${k}">${v}</b>${n}</button>`).join('')}</div>
  <h2>Recent projects</h2><div id="recent"></div><h2>Start creating</h2><div class="startgrid">${[['scene','assets/art5.png','Add type, photos and accessories.'],['mock','assets/product0.webp','Place artwork on a product.'],['listing','assets/hero.webp','Prepare a listing and mockup pack.']].map(([k,img,t])=>`<button onclick="go('${k}')"><img src="${img}" alt=""><strong>${pages[k][0]}${ic('arrow-up-right')}</strong><span>${t}</span></button>`).join('')}</div>
- <h2>Quick actions</h2><div class="shortcuts">${['build','cut','bulk','movie','brand','calendar'].map(k=>quick(k)).join('')}</div><p class="foot">Image tool downloads · ${Number(localStorage.exportCount)||0}</p><p class="foot" id="space"></p></div>`
+ <h2>Quick actions</h2><div class="shortcuts">${['build','cut','bulk','movie','brand','calendar'].map(k=>quick(k)).join('')}</div><p class="foot">Image tool downloads · ${Number(prefsStore.exportCount)||0}</p><p class="foot" id="space"></p></div>`
 }
 function demo(){modal('Studio walkthrough','<video controls playsinline autoplay style="width:100%" src="/timasla-launch.mp4"></video>');dlg.addEventListener('close',()=>dlg.querySelector('video')?.pause(),{once:true})}
 function newWork(){modal('New project','<div class="line">'+['scene','mock','build','listing'].map(k=>btn(pages[k][0],"begin(\'"+k+"\')",pages[k][1])).join('')+'</div>')}
@@ -27,10 +27,10 @@ async function toolsWindow(){
  throw Error('Image workspace not ready. Please reload.')
 }
 async function openFile(f){if(!f)return;try{await go('mock');await (await toolsWindow()).accept([f],'mock')}catch(e){toast(e.message)}}
-function toggleTheme(){localStorage.skin=localStorage.skin==='night'?'light':'night';applySkin();frame.contentWindow?.applySkin?.()}
+function toggleTheme(){prefsStore.skin=prefsStore.skin==='night'?'light':'night';applySkin();frame.contentWindow?.applySkin?.()}
 
 applySkin()
-function prefs(){return headline('Settings','Personal Studio · This browser only')+`<div class="panel block stack"><label>Display name <input id="display" maxlength="40" value="${esc(localStorage.studioName||'')}"></label><div class="line">${btn('Save name',"localStorage.studioName=document.querySelector('#display').value.trim();go('overview')",'check','primary')}${btn('Toggle dark mode','toggleTheme()','moon')}${quick('brand')}${quick('audit')}</div><h2>Storage</h2><p id="space"></p><p>Free personal plan · No recurring charges.</p><p>Projects and personal files are saved on this device. Export copies before clearing browser data. Test credits are free and have no cash value.</p><div class="line">${quick('projects')}${btn('Add 100 test credits','topup()','plus')}</div></div>`}
+function prefs(){return headline('Settings','Personal Studio · This browser only')+accountArea()+`<div class="panel block stack"><label>Display name <input id="display" maxlength="40" value="${esc(prefsStore.studioName||'')}"></label><div class="line">${btn('Save name',"prefsStore.studioName=document.querySelector('#display').value.trim();go('overview')",'check','primary')}${btn('Toggle dark mode','toggleTheme()','moon')}${quick('brand')}${quick('audit')}</div><h2>Storage</h2><p id="space"></p><p>Free personal plan · No recurring charges.</p><p>Projects and personal files are saved on this device. Export copies before clearing browser data. Test credits are free and have no cash value.</p><div class="line">${quick('projects')}${btn('Add 100 test credits','topup()','plus')}</div></div>`}
 function calendar(){const today=new Date;today.setHours(0,0,0,0);let days=[]
  for(let y=today.getFullYear();y<=today.getFullYear()+1;y++)for(let [n,m,d] of [['New Year',1,1],['Valentine’s Day',2,14],['St. Patrick’s Day',3,17],['Mother’s Day (US)',5,8],['Father’s Day (US)',6,15],['Independence Day (US)',7,4],['Halloween',10,31],['Thanksgiving (US)',11,22],['Christmas',12,25]]){
  let date=new Date(y,m-1,d);if([5,6,11].includes(m))date.setDate(d+((m===11?11:7)-date.getDay())%7)
@@ -40,7 +40,7 @@ function saveData(data,name){let a=document.createElement('a');a.download=name;a
 function batchData(){return {kind:'build',mats:structuredClone(mats),place:{...place},ink,items:arts.map(({proof,original,name,sku})=>({proof:original||proof,name,sku}))}}
 async function resumeBatch(d){let old=arts;arts=[];try{for(let a of d.items)await design(a.proof,a.name.replace(/\.svg$/i,".png"),a.sku);Object.assign(mats,d.mats);place={...d.place};ink=d.ink;focusV=sel=0;await go('build')}catch(e){arts=old;toast(e.message)}}
 function repeatBatch(i){const a=state.batches[i].items,m={};for(let k of ['blank','angle','color'])m[k]=[...new Set(a.map(v=>v[k]))];let items=[...new Map(a.filter(v=>v.source).map(v=>[v.sku,{name:v.sku+'.png',sku:v.sku,proof:v.source}])).values()];if(!items.length)return toast('No saved originals in this batch.');resumeBatch({items,mats:m,place:a[0].placement,ink:a[0].ink})}
-function projects(){return headline('Projects','Local drafts and saved copies',btn('New project','newWork()','plus','primary'))+'<div class="line saveRow"><label>Import project <input type="file" accept=".timasla" onchange="importWork(this.files[0]);this.value=String()"></label><small>Export a project to move it to another device or a synced folder. Files include your artwork and listing details.</small></div><div id="recent"></div>'}
+function projects(){return headline('Projects','Local drafts and saved copies',btn('New project','newWork()','plus','primary'))+transferBar()+'<div id="recent"></div>'}
 async function loadRecent(){
  const host=$('#recent');if(!host)return
  try{const rows=await shelf('all');rows.sort((a,b)=>b.at-a.at)
@@ -51,22 +51,24 @@ async function resume(id){try{let r=await shelf('get',id);if(r.kind==='build')re
 async function cloneWork(id){let r=await shelf('get',id);await stash(r,true);loadRecent()}
 async function dropWork(id){if(confirm('Remove this saved project from this browser?')){await shelf('del',id);loadRecent()}}
 function decorate(){
+ if(page==='projects')transferStatus()
  if($('#recent'))loadRecent()
  if($('#openfile')){let h=$('.welcome');h.ondragover=e=>e.preventDefault();h.ondrop=e=>{e.preventDefault();openFile(e.dataTransfer.files[0])};$('#openfile').onchange=e=>openFile(e.target.files[0])
- let req=indexedDB.open('TimaslaStudio',1);req.onupgradeneeded=()=>req.result.createObjectStore('images',{keyPath:'id'});req.onsuccess=()=>{let d=req.result,c=d.transaction('images').objectStore('images').getAll();c.onsuccess=()=>{if($('#numfiles'))$('#numfiles').textContent=c.result.filter(v=>!v.removed).length};d.close()}}
+ let req=indexedDB.open(dbName('TimaslaStudio'),1);req.onupgradeneeded=()=>req.result.createObjectStore('images',{keyPath:'id'});req.onsuccess=()=>{let d=req.result,c=d.transaction('images').objectStore('images').getAll();c.onsuccess=()=>{if($('#numfiles'))$('#numfiles').textContent=c.result.filter(v=>!v.removed).length};d.close()}}
  if($('#space'))navigator.storage?.estimate().then(s=>{if($('#space'))$('#space').textContent='Local site storage · '+(s.usage/1048576).toFixed(1)+' MB used of approximately '+(s.quota/1073741824).toFixed(1)+' GB available quota.'})
- if(page==='build')$('.layout').insertAdjacentHTML('beforebegin','<div class="line saveRow">'+btn('Save project','stash(batchData(),true)','save')+btn('Save preset',"localStorage.batchPreset=JSON.stringify({mats,place,ink});toast(\'Preset saved\')",'bookmark')+btn('Apply preset','applyPreset()','sliders-horizontal')+'</div>')
+ if(page==='build')$('.layout').insertAdjacentHTML('beforebegin','<div class="line saveRow">'+btn('Save project','stash(batchData(),true)','save')+btn('Save preset',"prefsStore.batchPreset=JSON.stringify({mats,place,ink});toast(\'Preset saved\')",'bookmark')+btn('Apply preset','applyPreset()','sliders-horizontal')+'</div>')
  if(page==='audit')$('.head').insertAdjacentHTML('afterend','<div class="line saveRow"><input placeholder="Filter activity" oninput="filterLog(this.value)">'+btn('Export JSON','saveData(new Blob([JSON.stringify(state.log,null,2)]),\'activity.json\')','download')+'</div>')
  if(page==='packs')for(const el of area.querySelectorAll('.item img')){const a=document.createElement('a');a.download='approved-'+(el.nextElementSibling.innerText.split(' · ')[0].replace(/[^a-z0-9_-]/gi,'-'))+'.webp';a.href=el.src;a.textContent='Download';el.parentNode.append(a)
  if(navigator.share){let share=document.createElement('button');share.textContent='Share';share.onclick=async()=>{try{const f=new File([await(await fetch(el.src)).blob()],a.download,{type:'image/webp'});if(!navigator.canShare?.({files:[f]}))return toast('Download this file to share it.');await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')toast(e.message)}};el.parentNode.append(share)}}
  icons()
 }
 function filterLog(q){for(let row of area.querySelectorAll('.item'))row.hidden=!row.textContent.toLowerCase().includes(q.toLowerCase())}
-function applyPreset(){let p=JSON.parse(localStorage.batchPreset||'null');if(!p)return toast('Save a preset first.');Object.assign(mats,p.mats);place=p.place;ink=p.ink;render()}
+function applyPreset(){let p=JSON.parse(prefsStore.batchPreset||'null');if(!p)return toast('Save a preset first.');Object.assign(mats,p.mats);place=p.place;ink=p.ink;render()}
 
 // Portable device-to-device copies. Import reconstructs only supported fields.
 async function backupWork(id){
- try{
+ try{saveData(await portable(id),'Timasla-'+id+'.timasla')}catch(e){toast(e.message)}}
+async function portable(id){
  const row=await shelf('get',id)
  const asData=b=>new Promise((ok,no)=>{let r=new FileReader;r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)})
  if(row.kind==='scene'){
@@ -77,9 +79,9 @@ async function backupWork(id){
  }else{const d=row.design;d.blob=await asData(d.blob||await (await fetch(d.src)).blob());delete d.src}
  const blob=new Blob([JSON.stringify({version:1,row})],{type:'application/json'})
  if(blob.size>100000000)throw Error('Project exceeds the 100 MB transfer limit.')
- saveData(blob,'Timasla-'+row.kind+'.timasla')
- }catch(e){toast(e.message)}}
-async function importWork(file){
+ return blob
+}
+async function importWork(file,quiet=false){
  if(!file)return
  try{
  const check=b=>{if(!b)throw Error('Unsupported project or invalid values.')}
@@ -110,6 +112,6 @@ async function importWork(file){
   const fields=['subject','occasion','terms','delivery','listingTitle','description','tags']
   Object.assign(obj,{project:Object.fromEntries(fields.map(k=>[k,s(r.project[k])])),design:{blob:await decode(r.design.blob),name:s(r.design.name),id:crypto.randomUUID()},texture:num(r.texture,35,100),scale:num(r.scale,.1,1.6),x:num(r.x,-.36,.36),y:num(r.y,-.36,.36),product:Math.trunc(num(r.product,0,18)),look:one(r.look,['Original','Sunset','Cool','Sage','Blush','Honey'])})
  }
- await shelf('put',obj);loadRecent();toast('Imported as a new project.')
- }catch(e){toast('Cannot import this project. Use a Timasla file under 100 MB.')}}
+ await shelf('put',obj);if(!quiet){loadRecent();toast('Imported as a new project.')}return true
+ }catch(e){if(!quiet)toast('Cannot import this project. Use a Timasla file under 100 MB.')}}
 

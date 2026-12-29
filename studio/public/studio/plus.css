@@ -43,3 +43,8 @@ html.night{color-scheme:dark;background:#0b1122}
 .night .welcome .line button:not(.primary){background:#192641!important;color:#eff5ff!important}
 .night .startgrid img{background:#eff3ff}
 .night button.selected{color:white!important}
+
+.accountBtn,aside .accountBtn{display:flex;justify-content:center;align-items:center;width:100%;min-height:42px;border:1px solid #8794ba66;border-radius:14px;background:#8198ef18;color:inherit;font-weight:600;margin:6px 0 14px;cursor:pointer}
+.accountBtn:hover{background:#8198ef38}
+#signin{display:grid;justify-content:center}
+#backupInfo{overflow-wrap:anywhere}

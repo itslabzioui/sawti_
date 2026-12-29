@@ -84,5 +84,8 @@ const menu=document.querySelector('header button'),bar=document.querySelector('n
 function toggle(open){bar.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.textContent=open?'×':'☰'}
 menu.onclick=()=>toggle(!bar.classList.contains('open'));bar.onclick=()=>toggle(false);document.onkeydown=e=>{if(e.key==='Escape')toggle(false)}
 window.lucide?.createIcons()
+fetch('/studio-auth/session',{cache:'no-store'}).then(r=>r.json()).then(s=>{
+ if(s.enabled&&!s.user)bar.insertAdjacentHTML('beforeend','<a href="/studio/#signin">Sign in</a>')
+}).catch(()=>{})
 </script></body></html>
 

@@ -1,4 +1,4 @@
-const vault=new Promise((resolve,reject)=>{let r=indexedDB.open('Timasla-Projects',1)
+const vault=new Promise((resolve,reject)=>{let r=indexedDB.open(dbName('Timasla-Projects'),1)
  r.onupgradeneeded=()=>r.result.createObjectStore('drafts',{keyPath:'id'})
  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
 async function shelf(op,key){let d=await vault;return new Promise((resolve,reject)=>{
@@ -9,6 +9,6 @@ async function stash(obj,manual=false){
  if(!name?.trim())return
  try{await shelf('put',{...obj,id:manual?crypto.randomUUID():obj.kind,name:name.trim(),at:Date.now()});if(manual)toast('Project saved on this device')}
  catch{toast('Could not save. Check browser storage and export a copy.')}}
-function applySkin(){document.documentElement.classList.toggle('night',localStorage.skin==='night')}
+function applySkin(){document.documentElement.classList.toggle('night',prefsStore.skin==='night')}
 applySkin()
 
