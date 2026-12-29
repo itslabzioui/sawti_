@@ -13,7 +13,7 @@ function json(data,status=200,cookies=[]){
  return new Response(JSON.stringify(data),{status,headers:h})
 }
 async function account(req,env,url){
- const clientId=(env.GOOGLE_CLIENT_ID||'').trim()
+ const clientId=(env.GOOGLE_CLIENT_ID||'642372017872-j1iu3cfednguopjru07oepmognc7hj0a.apps.googleusercontent.com').trim()
  const enabled=['https://timasla.com','https://www.timasla.com'].includes(url.origin)&&/^[0-9]+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(clientId)&&!!env.DB
  const action=url.pathname.slice('/studio-auth/'.length)
  if(!['session','challenge','google','logout'].includes(action))return json({},404)
