@@ -43,19 +43,48 @@ if(added.length!==list.length)toast('Skipped invalid or unsupported images. Use 
 if(p==='mock'){design=added[0];reset()}else if(p==='bulk')batch.push(...added);else if(p!=='files')batch=added;go(p)}
 input.onchange=()=>accept([...input.files],target);document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files.length)accept([...e.dataTransfer.files],tools[page]?page:'files')}
 const products=[['T-shirt',.5,.416,.39],['Tote bag',.5,.608,.46],['Mug',.424,.51,.405],['Frame',.5,.46,.51]]
+const collections = [
+  {label:'Classic', start:0, end:4},
+  {label:'Apparel & mug', start:4, end:9},
+  {label:'Covers', start:9, end:19}
+]
+products.push(
+  ['Blush crew',.495,.414,.424,'product0'],
+  ['Sage crew',.486,.59,.567,'product1'],
+  ['Charcoal crew',.5,.414,.457,'product2'],
+  ['Sky tee',.5,.452,.476,'product3'],
+  ['Red rim mug',.405,.529,.471,'product4']
+)
+;['Cupid','Rose garden','Café','Strawberry','Pond','Western','Shore','Racing','Peony','Film'].forEach((name,i)=>{
+  products.push([name,.5,.5,.79,'cover'+Math.floor(i/2)+'-'+i%2])
+})
+function mockSrc(i){
+  return products[i][4] ? 'assets/scenes/'+products[i][4]+'.webp' : 'assets/product'+i+'.webp'
+}
+function currentSet(){return collections.find(g=>product>=g.start&&product<g.end)}
+function mockPicker(){
+  const group=currentSet()
+  const select=(title,i,active)=>btn(title,'product='+i+';reset();render()','',active?'primary chosen':'outline')
+  return '<h3>Templates</h3><div class="row" style="flex-wrap:wrap">'+collections.map(g=>select(g.label,g.start,g===group)).join('')+
+    '</div><div class="products" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));margin:12px 0;max-height:265px;overflow:auto">'+
+    products.slice(group.start,group.end).map(([name],j)=>{
+      const i=group.start+j
+      return btn('<img src="'+mockSrc(i)+'" alt="">'+name,'product='+i+';reset();render()','',product===i?'chosen':'')
+    }).join('')+'</div>'
+}
 function reset(){scale=1;x=y=0}
 function mock(title){
-app.innerHTML=title+'<div class="editor"><div><canvas id="photo" width="1200" height="1200"></canvas><p>Drag the artwork to move it.</p></div><div class="panel"><h3>Product</h3><div class="products row">'+products.map(([n],i)=>btn('<img src="assets/product'+i+'.webp" alt="">'+n,'product='+i+';reset();render()','',i===product?'chosen':'')).join('')+'</div><label>Artwork</label><div class="item"><img src="'+design.src+'" alt="">'+safe(design.name)+btn('Replace',"pick('mock')",'upload')+'</div><div class="row">'+btn('Choose design','choose()','images')+btn('Reset','reset();render()','rotate-ccw')+'</div><label for="size">Design size</label><input id="size" type="range" min=".1" max="1.6" step=".01" value="'+scale+'" oninput="scale=+this.value;paint()"><div class="row">'+btn('Edit scene','openSceneMock()','wand-sparkles')+btn('Download mockup','exportMock()','download','primary')+btn('All 4 as ZIP','exportMock(true)','package')+'</div><small>1200 × 1200 px · PNG<br>ZIP exports use centered artwork at the selected size.</small></div></div>'
+app.innerHTML=title+'<div class="editor"><div><canvas id="photo" width="1200" height="1200"></canvas><p>Drag the artwork to move it.</p></div><div class="panel">'+mockPicker()+'<label>Artwork</label><div class="item"><img src="'+design.src+'" alt="">'+safe(design.name)+btn('Replace',"pick('mock')",'upload')+'</div><div class="row">'+btn('Choose design','choose()','images')+btn('Reset','reset();render()','rotate-ccw')+'</div><label for="size">Design size</label><input id="size" type="range" min=".1" max="1.6" step=".01" value="'+scale+'" oninput="scale=+this.value;paint()"><div class="row">'+btn('Edit scene','openSceneMock()','wand-sparkles')+btn('Download mockup','exportMock()','download','primary')+btn('All '+(currentSet().end-currentSet().start)+' as ZIP','exportMock(true)','package')+'</div><small>1200 × 1200 px · PNG<br>ZIP exports use centered artwork at the selected size.</small></div></div>'
 const c=$('#photo');let start;c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,x,y]};c.onpointermove=e=>{if(!start)return;let clamp=v=>Math.max(-.35,Math.min(.35,v));x=clamp(start[2]+(e.clientX-start[0])/c.clientWidth);y=clamp(start[3]+(e.clientY-start[1])/c.clientWidth);paint()};c.onlostpointercapture=()=>start=null;paint()}
 function choose(k='mock'){modal('<h2>Choose artwork</h2>'+[...art,...files].map(f=>'<div class="item"><img src="'+f.src+'" alt="">'+safe(f.name)+btn('Use', "useFile('"+f.id+"','"+k+"')")+'</div>').join(''))}
 const cache=new Map
 function asset(src){if(!cache.has(src))cache.set(src,imageOf(src));return cache.get(src)}
-async function draw(c,i,f,s,dx,dy){let [bg,fg]=await Promise.all([asset('assets/product'+i+'.webp'),asset(f.src)]),ctx=c.getContext('2d'),[,cx,cy,w]=products[i],r=w*s*1200/Math.max(fg.width,fg.height),a=r*fg.width,b=r*fg.height;ctx.drawImage(bg,0,0,1200,1200);ctx.save();ctx.globalCompositeOperation='multiply';ctx.drawImage(fg,(cx+dx)*1200-a/2,(cy+dy)*1200-b/2,a,b);ctx.restore()}
-async function paint(){let v=++version,c=$('#photo');await asset(design.src);if(v===version&&c)await draw(c,product,design,scale,x,y)}
+async function draw(c,i,f,s,dx,dy){let [bg,fg]=await Promise.all([asset(mockSrc(i)),asset(f.src)]),ctx=c.getContext('2d'),[,cx,cy,w]=products[i],r=w*s*1200/Math.max(fg.width,fg.height),a=r*fg.width,b=r*fg.height;ctx.drawImage(bg,0,0,1200,1200);ctx.save();ctx.globalCompositeOperation=i<4?'multiply':'source-over';ctx.drawImage(fg,(cx+dx)*1200-a/2,(cy+dy)*1200-b/2,a,b);ctx.restore()}
+async function paint(){let v=++version,c=$('#photo');try{await Promise.all([asset(design.src),asset(mockSrc(product))]);if(v===version&&c)await draw(c,product,design,scale,x,y)}catch(e){if(v===version)toast('Unable to load preview. Try again.')}}
 function encode(c,type='png'){return new Promise((resolve,reject)=>c.toBlob(b=>b&&b.type==='image/'+type?resolve(b):reject(Error('Image too large or unsupported format. Try PNG or a smaller size.')),'image/'+type,.94))}
 function saveBlob(blob,name){let src=URL.createObjectURL(blob);download(src,name);setTimeout(()=>URL.revokeObjectURL(src),60000)}
 function zip(out){saveBlob(new Blob([fflate.zipSync(out,{level:0})],{type:'application/zip'}),'Timasla-Studio.zip')}
-async function exportMock(multi=false){let f=design,s=scale,out={};try{for(let i of multi?[0,1,2,3]:[product]){let c=document.createElement('canvas');c.width=c.height=1200;await draw(c,i,f,s,multi?0:x,multi?0:y);let b=await encode(c),name=products[i][0]+'.png';if(!multi)return saveBlob(b,name);out[name]=new Uint8Array(await b.arrayBuffer())}zip(out)}catch(e){toast(e.message)}}
+async function exportMock(multi=false){let f=design,s=scale,out={};try{for(let i of multi?products.map((_,i)=>i).slice(currentSet().start,currentSet().end):[product]){let c=document.createElement('canvas');c.width=c.height=1200;await draw(c,i,f,s,multi?0:x,multi?0:y);let b=await encode(c),name=products[i][0]+'.png';if(!multi)return saveBlob(b,name);out[name]=new Uint8Array(await b.arrayBuffer())}zip(out)}catch(e){toast(e.message)}}
 function processPage(title){
 let bulk=page==='bulk',resize=page!=='convert',arr=bulk?batch:batch.slice(0,1),a=arr[0]
 app.innerHTML=title+drop(page)+'<div class="row">'+btn('Choose from Studio',"choose('"+page+"')",'images')+(bulk?btn('Add all six samples',"batch=[...new Set([...batch,...art])];render()",'plus'):'')+'</div>'
