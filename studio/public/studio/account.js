@@ -45,10 +45,14 @@ async function launchStudio(){
  const signin=location.hash==='#signin'
  if(signin)history.replaceState(null,'','#overview')
  await studioAuth.init()
+ if(!studioAuth.session.user){
+ document.body.innerHTML='<main><p>Sign in to open Studio. <a href="/studio/">Continue with Google</a></p></main>'
+ return
+ }
  const names=['store','local','batch','hub','transfer']
  try{for(let n of names)await new Promise((ok,no)=>{let s=document.createElement('script');s.src=n+'.js?v=st29d';s.onload=ok;s.onerror=no;document.body.append(s)})
  await start()
- if(signin&&studioAuth.session.enabled&&!studioAuth.session.user)studioAuth.login()
+
  }catch{document.querySelector('article').innerHTML='<p>Studio could not load. <a href="/studio/">Reload Studio</a></p>'}}
 function accountArea(){
  const s=studioAuth.session
